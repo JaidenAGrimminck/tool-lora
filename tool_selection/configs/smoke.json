@@ -1,0 +1,10 @@
+{
+  "backend": "first_tool_smoke",
+  "dataset": "local_smoke_only",
+  "dataset_path": "tool_selection/data/smoke.jsonl",
+  "experiment_id": "setup_2_pretrained_gemma_demo",
+  "limit": null,
+  "output_dir": "tool_selection/results/smoke",
+  "seed": 5470
+}
+

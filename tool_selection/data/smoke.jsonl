@@ -1,0 +1,3 @@
+{"expected_tools":["weather.lookup"],"id":"smoke_weather","metadata":{"reportable":false},"query":"What is the weather in Ithaca tomorrow?","tools":[{"description":"Get a weather forecast for a location.","name":"weather.lookup","parameters":{"properties":{"location":{"type":"string"}},"required":["location"],"type":"object"}},{"description":"Create an event.","name":"calendar.create","parameters":{"type":"object"}}]}
+{"expected_tools":["calendar.create"],"id":"smoke_calendar","metadata":{"reportable":false},"query":"Schedule a meeting tomorrow at 3 PM.","tools":[{"description":"Create an event.","name":"calendar.create","parameters":{"type":"object"}},{"description":"Get a weather forecast.","name":"weather.lookup","parameters":{"type":"object"}}]}
+
