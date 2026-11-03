@@ -1,3 +1,10 @@
+> [!IMPORTANT]
+> **CS5470 Tool-LoRA project:** Anant's pretrained `gemma_demo` baseline is complete
+> at **87.5% tool-selection accuracy (175/200)** on BFCL v3 `multiple`.
+> Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for the result and project boundary,
+> then see [tool_selection/README.md](tool_selection/README.md) for exact reproduction
+> commands, methodology, and the shared structure for setups (1)–(4).
+
 <div align="center">
     <h1>Doc-to-LoRA (D2L): Learning to Instantly Internalize Contexts</h1>
     :sparkles:<a href="https://pub.sakana.ai/doc-to-lora/">Interactive Web</a> |
