@@ -352,3 +352,9 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    # Importing transformers pulls in DeepSpeed, which leaves background threads
+    # alive and hangs interpreter shutdown. All results are written and closed
+    # above, so force a clean exit (same workaround as tool_selection/run_eval.py).
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
