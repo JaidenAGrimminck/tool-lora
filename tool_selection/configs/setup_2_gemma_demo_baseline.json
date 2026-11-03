@@ -1,0 +1,19 @@
+{
+  "backend": "d2l_gemma_demo",
+  "checkpoint_hf_repo": "SakanaAI/doc-to-lora",
+  "checkpoint_hf_revision": "7514da3cf18439265aef805f2a00170199e44456",
+  "checkpoint_path": "trained_d2l/gemma_demo/checkpoint-80000/pytorch_model.bin",
+  "dataset": "BFCL_v3_multiple",
+  "dataset_hf_repo": "gorilla-llm/Berkeley-Function-Calling-Leaderboard",
+  "dataset_hf_revision": "61fc0608cfd831fcfbbaa676ebdfef0ed963eeda",
+  "dataset_path": "tool_selection/data/bfcl_v3_multiple.jsonl",
+  "dataset_sha256": "5294fb87a2cd542e2abf728aa6b911bc52b439da1632f2e6ef2b0fcc10a1319c",
+  "experiment_id": "setup_2_pretrained_gemma_demo",
+  "limit": null,
+  "max_new_tokens": 32,
+  "output_dir": "tool_selection/results/setup_2_pretrained_gemma_demo",
+  "selection_mode": "candidate_constrained",
+  "seed": 5470,
+  "use_flash_attn": true
+}
+

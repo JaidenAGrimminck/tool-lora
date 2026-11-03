@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "shared_contract": {
+    "dataset": "BFCL_v3_multiple",
+    "metric": "exact set match on selected tool name",
+    "prompt_template": "select_exact_name_v1",
+    "selection_mode": "candidate_constrained",
+    "seed": 5470
+  },
+  "setups": [
+    {
+      "id": "setup_1_prompt_catalog",
+      "owner": "Jaiden",
+      "status": "interface_reserved",
+      "catalog_delivery": "prompt"
+    },
+    {
+      "id": "setup_2_pretrained_gemma_demo",
+      "owner": "Anant",
+      "status": "baseline_complete_175_of_200",
+      "catalog_delivery": "pretrained_hypernetwork_lora"
+    },
+    {
+      "id": "setup_3_further_trained_nemotron_toucan",
+      "owner": "Jimmy",
+      "status": "interface_reserved",
+      "catalog_delivery": "further_trained_hypernetwork_lora"
+    },
+    {
+      "id": "setup_4_reduced_training",
+      "owner": "Farhan",
+      "status": "interface_reserved",
+      "catalog_delivery": "reduced_training_hypernetwork_lora"
+    }
+  ]
+}
+
