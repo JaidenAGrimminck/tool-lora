@@ -1,0 +1,30 @@
+{
+  "command": "/pscratch/sd/a/agupt/doc-to-lora-tool-selection/.venv/bin/python -m tool_selection.run_eval --config tool_selection/configs/setup_2_gemma_demo_baseline.json",
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "0",
+    "HF_HOME": "/pscratch/sd/a/agupt/huggingface",
+    "SLURM_JOB_ID": "60719902",
+    "SLURM_JOB_NODELIST": "nid200256"
+  },
+  "git_commit": "baa85db4d5df9b29d618af432d6ebf28b3ad5a29",
+  "platform": "Linux-6.4.0-150600.23.135_15.0.45-cray_shasta_c-x86_64-with-glibc2.38",
+  "python": "3.10.12 | packaged by conda-forge | (main, Jun 23 2023, 22:40:32) [GCC 12.3.0]",
+  "resolved_config": {
+    "backend": "d2l_gemma_demo",
+    "checkpoint_hf_repo": "SakanaAI/doc-to-lora",
+    "checkpoint_hf_revision": "7514da3cf18439265aef805f2a00170199e44456",
+    "checkpoint_path": "trained_d2l/gemma_demo/checkpoint-80000/pytorch_model.bin",
+    "dataset": "BFCL_v3_multiple",
+    "dataset_hf_repo": "gorilla-llm/Berkeley-Function-Calling-Leaderboard",
+    "dataset_hf_revision": "61fc0608cfd831fcfbbaa676ebdfef0ed963eeda",
+    "dataset_path": "tool_selection/data/bfcl_v3_multiple.jsonl",
+    "dataset_sha256": "5294fb87a2cd542e2abf728aa6b911bc52b439da1632f2e6ef2b0fcc10a1319c",
+    "experiment_id": "setup_2_pretrained_gemma_demo",
+    "limit": null,
+    "max_new_tokens": 32,
+    "output_dir": "tool_selection/results/setup_2_pretrained_gemma_demo",
+    "seed": 5470,
+    "selection_mode": "candidate_constrained",
+    "use_flash_attn": true
+  }
+}

@@ -32,3 +32,10 @@ eval_results/
 *.code-workspace
 .wandb/
 .ruff_cache/
+tool_selection/results/*
+!tool_selection/results/
+!tool_selection/results/.gitkeep
+!tool_selection/results/**/
+!tool_selection/results/**/*.json
+!tool_selection/results/**/*.jsonl
+!tool_selection/results/**/*.png

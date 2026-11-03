@@ -1,0 +1,29 @@
+{
+  "backend": "d2l_gemma_demo",
+  "catalog_format_version": "tool_catalog_json_v1",
+  "config_hash": "53233ff6d0dc",
+  "correct": 175,
+  "created_at_utc": "2026-11-03T00:37:47.637583+00:00",
+  "dataset": "BFCL_v3_multiple",
+  "dataset_path": "/pscratch/sd/a/agupt/doc-to-lora-tool-selection/tool_selection/data/bfcl_v3_multiple.jsonl",
+  "dataset_sha256": "5294fb87a2cd542e2abf728aa6b911bc52b439da1632f2e6ef2b0fcc10a1319c",
+  "examples": 200,
+  "experiment_id": "setup_2_pretrained_gemma_demo",
+  "generate_seconds": {
+    "mean": 0.35545458338499886,
+    "p50": 0.32883956099976785,
+    "p95": 0.5490587206208146
+  },
+  "internalize_seconds": {
+    "mean": 0.8651296999563055,
+    "p50": 0.8548359260021243,
+    "p95": 0.9106157702233758
+  },
+  "peak_gpu_memory_bytes_max": 13541900288,
+  "query_template_version": "select_exact_name_v1",
+  "schema_version": 1,
+  "seed": 5470,
+  "selection_mode": "candidate_constrained",
+  "tool_selection_accuracy": 0.875,
+  "valid_selection_rate": 1.0
+}

@@ -1,0 +1,13 @@
+{
+  "accuracy": 0.875,
+  "completed_examples": 200,
+  "correct_examples": 175,
+  "dataset_examples": 200,
+  "experiment_id": "setup_2_pretrained_gemma_demo",
+  "peak_gpu_memory_bytes": 13541900288,
+  "result_dir": "tool_selection/results/setup_2_pretrained_gemma_demo/20261103T003340Z_53233ff6d0dc",
+  "selection_mode": "candidate_constrained",
+  "status": "complete",
+  "valid_selection_rate": 1.0
+}
+
