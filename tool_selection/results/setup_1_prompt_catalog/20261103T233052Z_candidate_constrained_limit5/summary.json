@@ -1,0 +1,84 @@
+{
+  "experiment_id": "setup_1_prompt_catalog",
+  "prompt_version": "setup1_prompt_catalog_v1",
+  "selection_mode": "candidate_constrained",
+  "model": "google/gemma-2-2b-it",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "per_file": {
+    "random_anonymous_4_tools.jsonl": {
+      "examples": 5,
+      "correct": 5,
+      "accuracy": 1.0,
+      "valid_selection_rate": 1.0,
+      "prompt_tokens": {
+        "mean": 615.4,
+        "p50": 678.0,
+        "p95": 803.0,
+        "max": 819
+      },
+      "ttft_seconds": {
+        "mean": 0.1980971679906361,
+        "p50": 0.03934765496524051,
+        "p95": 0.6659703761921263,
+        "max": 0.8181095559848472
+      },
+      "tpot_seconds": {
+        "mean": 0.04063352973510821,
+        "p50": 0.03474745699592555,
+        "p95": 0.058649915010513115,
+        "max": 0.0645246776790979
+      },
+      "total_seconds": {
+        "mean": 0.32095365739660336,
+        "p50": 0.14594333100831136,
+        "p95": 0.842368366580922,
+        "max": 1.0124280959716998
+      },
+      "peak_gpu_memory_bytes_max": 5424239616,
+      "kv_cache_bytes_theoretical": {
+        "mean": 65963622.4,
+        "p50": 72630272.0,
+        "p95": 85942272.0,
+        "max": 87646208
+      }
+    },
+    "hard_named_24_tools.jsonl": {
+      "examples": 5,
+      "correct": 4,
+      "accuracy": 0.8,
+      "valid_selection_rate": 1.0,
+      "prompt_tokens": {
+        "mean": 3393.6,
+        "p50": 3313.0,
+        "p95": 3873.2,
+        "max": 3963
+      },
+      "ttft_seconds": {
+        "mean": 0.2928335536038503,
+        "p50": 0.30460969801060855,
+        "p95": 0.3486812971998006,
+        "max": 0.3594722260022536
+      },
+      "tpot_seconds": {
+        "mean": 0.03747780708862203,
+        "p50": 0.03314559040591121,
+        "p95": 0.050655442725401366,
+        "max": 0.05485696580726653
+      },
+      "total_seconds": {
+        "mean": 0.49373977340292186,
+        "p50": 0.4701881399960257,
+        "p95": 0.5651803543791175,
+        "max": 0.5887770939734764
+      },
+      "peak_gpu_memory_bytes_max": 7110930432,
+      "kv_cache_bytes_theoretical": {
+        "mean": 362086400.0,
+        "p50": 353460224.0,
+        "p95": 413289676.8,
+        "max": 422895616
+      }
+    }
+  },
+  "finished_at_utc": "2026-11-03T23:30:57.354033+00:00"
+}
