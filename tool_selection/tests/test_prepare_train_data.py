@@ -140,6 +140,29 @@ class BuildTest(unittest.TestCase):
         self.assertTrue(val_labels)
         self.assertFalse(train_labels & val_labels)
 
+    def test_distractors_come_from_the_same_source(self):
+        def nrow(i):
+            return nemotron_row([tool(f"plain_{i}"), tool(f"other_{i}")],
+                                [{"role": "user", "content": f"q{i}"},
+                                 {"role": "assistant", "content": "", "tool_calls": [call(f"plain_{i}")]}],
+                                uid=f"n{i}")
+
+        def trow(i):
+            tools = [tool(f"srv-pref_{i}"), tool(f"srv-alt_{i}")]
+            msgs = [{"role": "user", "content": f"t{i}"},
+                    {"role": "tool_call", "content": f"{{'name': 'srv-pref_{i}', 'arguments': '{{}}'}}"}]
+            return {"uuid": f"t{i}", "tools": json.dumps(tools), "messages": json.dumps(msgs),
+                    "target_tools": f"pref_{i}"}
+
+        train, _, _ = prepare({"nemotron": [nrow(i) for i in range(60)],
+                               "toucan": [trow(i) for i in range(60)]}, None, 0, 0.0)
+        for row in train:
+            names = [json.loads(line)["function"]["name"] for line in row["context"].splitlines()]
+            if row["anonymous"]:
+                continue
+            prefixed = [n.startswith("srv-") for n in names]
+            self.assertTrue(all(prefixed) if row["source"] == "toucan" else not any(prefixed))
+
 
 if __name__ == "__main__":
     unittest.main()

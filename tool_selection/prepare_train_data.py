@@ -381,10 +381,16 @@ def prepare(
     held_out = set(label_names[: int(len(label_names) * val_fraction)])
 
     train_examples = [e for e in extracted if e.label not in held_out]
-    pool = ToolPool(train_examples)
+    # Distractors come from the example's own dataset: Toucan names carry server
+    # prefixes and Nemotron names do not, so mixing pools would let the model pick
+    # the answer by naming style instead of by reading the catalog.
+    pools = {
+        source: ToolPool(e for e in train_examples if e.source == source)
+        for source in rows_by_source
+    }
     train, val = [], []
     for example in extracted:
-        row, reason = build_example(example, pool, rng)
+        row, reason = build_example(example, pools[example.source], rng)
         stats["build"][reason] += 1
         if row is None:
             continue
@@ -396,7 +402,7 @@ def prepare(
         "val_fraction": val_fraction,
         "train_examples": len(train),
         "val_examples": len(val),
-        "pool_tools": len(pool.tools),
+        "pool_tools": {source: len(pool.tools) for source, pool in pools.items()},
         "held_out_label_tools": len(held_out),
         "filters": {k: dict(v) for k, v in stats.items()},
         "num_tools": dict(Counter(r["num_tools"] for r in train)),
