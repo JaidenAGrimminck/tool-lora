@@ -1,10 +1,24 @@
 # CS5470 Tool-LoRA project status
 
-This repository contains the upstream SakanaAI Doc-to-LoRA implementation plus the
-reproducible tool-selection evaluation developed for Anant's assigned setup **(2)**:
-the released pretrained `gemma_demo` hypernetwork.
+## Official evaluation set
 
-## Current result
+Jamal's official evaluation set (`/global/cfs/cdirs/m4999/studentdata/tool-lora`) has
+8 files × 200 questions: 4 / 8 / 16 / 24 tools, each as `random_anonymous` and
+`hard_named`. All reported comparisons between setups use this set, with accuracy
+reported per file. See the top-level [README](README.md).
+
+| Setup | Status on the official set |
+|---|---|
+| (1) Prompt catalog | **Complete** — `tool_selection/results/setup_1_prompt_catalog/20261103T234659Z_candidate_constrained/` |
+| (2) Pretrained D2L | Pending (preliminary BFCL result below) |
+| (3) Further-trained D2L | Not started |
+| (4) Reduced-training D2L | Not started |
+
+## Setup (2) preliminary result on BFCL
+
+This section records Anant's setup (2) run on BFCL v3 `multiple`, made before the
+official evaluation set was available. It is a sanity check and is not directly
+comparable to results on the official set.
 
 The frozen BFCL v3 `multiple` baseline completed on an NVIDIA A100 80 GB GPU:
 

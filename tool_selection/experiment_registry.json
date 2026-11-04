@@ -11,13 +11,14 @@
     {
       "id": "setup_1_prompt_catalog",
       "owner": "Jaiden",
-      "status": "interface_reserved",
-      "catalog_delivery": "prompt"
+      "status": "complete_official_eval_8_files",
+      "catalog_delivery": "prompt",
+      "result_dir": "tool_selection/results/setup_1_prompt_catalog/20261103T234659Z_candidate_constrained"
     },
     {
       "id": "setup_2_pretrained_gemma_demo",
       "owner": "Anant",
-      "status": "baseline_complete_175_of_200",
+      "status": "bfcl_preliminary_175_of_200_official_eval_pending",
       "catalog_delivery": "pretrained_hypernetwork_lora"
     },
     {
@@ -32,6 +33,12 @@
       "status": "interface_reserved",
       "catalog_delivery": "reduced_training_hypernetwork_lora"
     }
-  ]
+  ],
+  "official_eval": {
+    "source": "/global/cfs/cdirs/m4999/studentdata/tool-lora",
+    "files": 8,
+    "records_per_file": 200,
+    "checksums": "tool_selection/data/jamal_eval_SHA256SUMS",
+    "loader": "tool_selection/jamal_data.py"
+  }
 }
-
