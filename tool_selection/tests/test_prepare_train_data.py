@@ -1,0 +1,145 @@
+import json
+import random
+import unittest
+
+from tool_selection.jamal_data import EvalRecord
+from tool_selection.prepare_train_data import (
+    EvalOverlap,
+    Example,
+    ToolPool,
+    build_example,
+    extract_nemotron,
+    extract_toucan,
+    prepare,
+)
+
+
+def tool(name, description="does a thing"):
+    return {"type": "function", "function": {"name": name, "description": description,
+                                             "parameters": {"type": "object", "properties": {}}}}
+
+
+def nemotron_row(tools, messages, uid="n1"):
+    return {"uuid": uid, "metadata": json.dumps({"tools": tools}), "messages": messages}
+
+
+def call(name):
+    return {"id": "c", "type": "function", "function": {"name": name, "arguments": "{}"}}
+
+
+class ExtractTest(unittest.TestCase):
+    def test_nemotron_first_call_is_label(self):
+        row = nemotron_row(
+            [tool("get_vin"), tool("get_reg")],
+            [{"role": "user", "content": "check my vin", "tool_calls": []},
+             {"role": "assistant", "content": "", "tool_calls": [call("get_reg"), call("get_vin")]}],
+        )
+        example, reason = extract_nemotron(row)
+        self.assertEqual(reason, "ok")
+        self.assertEqual(example.label, "get_reg")
+        self.assertEqual(example.query, "check my vin")
+
+    def test_nemotron_rejects_call_after_followup(self):
+        row = nemotron_row(
+            [tool("get_rentals")],
+            [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "what city?"},
+             {"role": "user", "content": "boston"},
+             {"role": "assistant", "content": "", "tool_calls": [call("get_rentals")]}],
+        )
+        self.assertEqual(extract_nemotron(row), (None, "call_after_followup"))
+
+    def test_nemotron_rejects_conflicting_duplicate_names(self):
+        row = nemotron_row(
+            [tool("dup", "one"), tool("dup", "two")],
+            [{"role": "user", "content": "q"},
+             {"role": "assistant", "content": "", "tool_calls": [call("dup")]}],
+        )
+        self.assertEqual(extract_nemotron(row), (None, "bad_catalog"))
+
+    def test_toucan_requires_first_call_in_targets(self):
+        tools = [tool("weather-ping"), tool("weather-get_weather")]
+        messages = [{"role": "user", "content": "weather in Paris?"},
+                    {"role": "tool_call", "content": "{'name': 'weather-ping', 'arguments': '{}'}"}]
+        row = {"uuid": "t1", "tools": json.dumps(tools), "messages": json.dumps(messages),
+               "target_tools": "get_weather"}
+        self.assertEqual(extract_toucan(row), (None, "first_call_not_target"))
+        messages[1]["content"] = "{'name': 'weather-get_weather', 'arguments': '{}'}"
+        row["messages"] = json.dumps(messages)
+        example, reason = extract_toucan(row)
+        self.assertEqual((reason, example.label), ("ok", "weather-get_weather"))
+
+
+class OverlapTest(unittest.TestCase):
+    def setUp(self):
+        record = EvalRecord(
+            file="hard_named_4_tools.jsonl", index=0, query="Find the area of a triangle",
+            tools=(tool("triangle_properties.get",
+                        "Retrieve the dimensions, such as area and perimeter, of a triangle."),),
+            correct_tool="triangle_properties.get",
+        )
+        anon = EvalRecord(
+            file="random_anonymous_4_tools.jsonl", index=0, query="x",
+            tools=(tool("tool_a", "Book a flight between two airports on a given date."),),
+            correct_tool="tool_a",
+        )
+        self.overlap = EvalOverlap([record, anon])
+
+    def test_same_name_overlaps(self):
+        self.assertTrue(self.overlap.tool_overlaps(tool("triangle_properties.get", "other")))
+
+    def test_anonymous_names_are_not_blocked(self):
+        self.assertFalse(self.overlap.tool_overlaps(tool("tool_a", "translate text")))
+
+    def test_near_duplicate_description_overlaps(self):
+        renamed = tool("tri_dims", "Retrieve the dimensions such as area and perimeter of a triangle!")
+        self.assertTrue(self.overlap.tool_overlaps(renamed))
+
+    def test_unrelated_tool_passes(self):
+        self.assertFalse(self.overlap.tool_overlaps(tool("get_weather", "Weather forecast for a city.")))
+
+    def test_query_overlap(self):
+        self.assertTrue(self.overlap.query_overlaps("find the AREA of a triangle."))
+
+
+class BuildTest(unittest.TestCase):
+    def _examples(self, n=40):
+        return [Example("nemotron", str(i), f"query {i}",
+                        [tool(f"api{i}_search", f"search records {i}"), tool(f"api{i}_list", f"list {i}")],
+                        f"api{i}_search") for i in range(n)]
+
+    def test_catalog_sizes_labels_and_prompt(self):
+        examples = self._examples()
+        pool = ToolPool(examples)
+        rng = random.Random(0)
+        for example in examples:
+            row, reason = build_example(example, pool, rng)
+            self.assertEqual(reason, "ok")
+            names = [json.loads(line)["function"]["name"] for line in row["context"].splitlines()]
+            self.assertIn(row["num_tools"], (4, 8, 16, 24))
+            self.assertEqual(len(names), row["num_tools"])
+            self.assertEqual(len(set(names)), len(names))
+            self.assertIn(row["responses"][0], names)
+            if row["anonymous"]:
+                self.assertEqual(names[0], "tool_a")
+            else:
+                self.assertEqual(row["responses"][0], example.label)
+            prompt = row["prompts"][0]
+            self.assertIn(", ".join(names), prompt)
+            self.assertNotIn("description", prompt)
+            self.assertTrue(prompt.endswith(f"User request: {example.query}"))
+
+    def test_heldout_label_tools_never_in_train(self):
+        rows = [nemotron_row([tool(f"f{i}"), tool(f"g{i}")],
+                             [{"role": "user", "content": f"q{i}"},
+                              {"role": "assistant", "content": "", "tool_calls": [call(f"f{i}")]}],
+                             uid=str(i)) for i in range(100)]
+        train, val, summary = prepare({"nemotron": rows}, None, seed=1, val_fraction=0.1)
+        self.assertEqual(summary["held_out_label_tools"], 10)
+        train_labels = {r["original_label"] for r in train}
+        val_labels = {r["original_label"] for r in val}
+        self.assertTrue(val_labels)
+        self.assertFalse(train_labels & val_labels)
+
+
+if __name__ == "__main__":
+    unittest.main()
