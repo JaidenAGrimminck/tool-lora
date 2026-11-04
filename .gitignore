@@ -39,3 +39,4 @@ tool_selection/results/*
 !tool_selection/results/**/*.json
 !tool_selection/results/**/*.jsonl
 !tool_selection/results/**/*.png
+!tool_selection/results/**/*.md
