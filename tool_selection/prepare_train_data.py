@@ -177,6 +177,8 @@ class EvalOverlap:
         self.descriptions: set[str] = set()
         self.queries: set[str] = set()
         desc_tokens: list[set[str]] = []
+        self._desc_list: list[str] = []
+        self._cache: dict[str, dict[str, str] | None] = {}
         for record in records:
             self.queries.add(_normalize(record.query))
             for tool in record.tools:
@@ -186,6 +188,7 @@ class EvalOverlap:
                 desc = _normalize(fn.get("description", ""))
                 if desc and desc not in self.descriptions:
                     self.descriptions.add(desc)
+                    self._desc_list.append(desc)
                     desc_tokens.append(_tokens(desc))
         self._desc_tokens = desc_tokens
         self._index: dict[str, list[int]] = defaultdict(list)
@@ -193,18 +196,25 @@ class EvalOverlap:
             for tok in toks:
                 self._index[tok].append(i)
 
-    def tool_overlaps(self, tool: dict[str, Any]) -> bool:
+    def match(self, tool: dict[str, Any]) -> dict[str, str] | None:
+        """Evidence that `tool` duplicates an evaluation tool, or None. Cached."""
+        key = _tool_key(tool)
+        if key not in self._cache:
+            self._cache[key] = self._match(tool)
+        return self._cache[key]
+
+    def _match(self, tool: dict[str, Any]) -> dict[str, str] | None:
         fn = tool["function"]
         if fn["name"] in self.names:
-            return True
+            return {"rule": "same_name", "train_name": fn["name"], "eval": fn["name"]}
         desc = _normalize(fn.get("description", ""))
         if not desc:
-            return False
+            return None
         if desc in self.descriptions:
-            return True
+            return {"rule": "same_description", "train_name": fn["name"], "eval": desc}
         toks = _tokens(desc)
         if not toks:
-            return False
+            return None
         shared: Counter[int] = Counter()
         for tok in toks:
             for i in self._index.get(tok, ()):
@@ -212,8 +222,12 @@ class EvalOverlap:
         for i, inter in shared.items():
             union = len(toks) + len(self._desc_tokens[i]) - inter
             if union and inter / union >= NEAR_DUP_JACCARD:
-                return True
-        return False
+                return {"rule": f"description_jaccard>={NEAR_DUP_JACCARD}",
+                        "train_name": fn["name"], "train": desc, "eval": self._desc_list[i]}
+        return None
+
+    def tool_overlaps(self, tool: dict[str, Any]) -> bool:
+        return self.match(tool) is not None
 
     def query_overlaps(self, query: str) -> bool:
         return _normalize(query) in self.queries
@@ -330,6 +344,27 @@ def build_example(
     }, "ok"
 
 
+# ----------------------------------------------------------------------- audit
+
+
+def audit(rows: Iterable[dict[str, Any]], overlap: EvalOverlap) -> dict[str, Any]:
+    """Re-scan finished rows; any evaluation tool or query left in them is a leak."""
+    leaks = []
+    for row in rows:
+        query = row["prompts"][0].split("User request: ", 1)[-1]
+        if overlap.query_overlaps(query):
+            leaks.append({"uid": row["uid"], "rule": "query"})
+        for line in row["context"].splitlines():
+            tool = json.loads(line)
+            # anonymized names (tool_a, ...) are not evidence; check descriptions
+            hit = overlap.match(tool) if not row["anonymous"] else overlap.match(
+                {"type": "function", "function": dict(tool["function"], name="")}
+            )
+            if hit:
+                leaks.append({"uid": row["uid"], **hit})
+    return {"leaks": len(leaks), "examples": leaks[:20]}
+
+
 # ------------------------------------------------------------------------ main
 
 
@@ -345,6 +380,11 @@ def _load_rows(source: str, limit: int | None) -> Iterable[dict[str, Any]]:
     return ds
 
 
+def _sample(bucket: dict[str, list[dict]], kind: str, item: dict, limit: int = 25) -> None:
+    if len(bucket[kind]) < limit:
+        bucket[kind].append(item)
+
+
 def prepare(
     rows_by_source: dict[str, Iterable[dict[str, Any]]],
     overlap: EvalOverlap | None,
@@ -353,6 +393,7 @@ def prepare(
 ) -> tuple[list[dict], list[dict], dict[str, Any]]:
     rng = random.Random(seed)
     stats: dict[str, Counter] = defaultdict(Counter)
+    removed: dict[str, list[dict]] = defaultdict(list)
     extracted: list[Example] = []
     extractors = {"nemotron": extract_nemotron, "toucan": extract_toucan}
     for source, rows in rows_by_source.items():
@@ -360,15 +401,26 @@ def prepare(
             example, reason = extractors[source](row)
             if example is not None and overlap is not None:
                 if overlap.query_overlaps(example.query):
+                    _sample(removed, "eval_query_overlap",
+                            {"source": source, "uid": example.uid, "query": example.query[:300]})
                     example, reason = None, "eval_query_overlap"
                 else:
                     label_tool = next(
                         t for t in example.tools if t["function"]["name"] == example.label
                     )
-                    if overlap.tool_overlaps(label_tool):
+                    hit = overlap.match(label_tool)
+                    if hit:
+                        _sample(removed, "eval_tool_overlap", {"source": source, "uid": example.uid, **hit})
                         example, reason = None, "eval_tool_overlap"
                     else:
-                        kept = [t for t in example.tools if not overlap.tool_overlaps(t)]
+                        kept = []
+                        for t in example.tools:
+                            hit = overlap.match(t)
+                            if hit:
+                                _sample(removed, "eval_distractor_removed",
+                                        {"source": source, "uid": example.uid, **hit})
+                            else:
+                                kept.append(t)
                         stats[source]["eval_distractors_removed"] += len(example.tools) - len(kept)
                         example.tools = kept
             stats[source][reason] += 1
@@ -409,6 +461,7 @@ def prepare(
         "anonymous_fraction": sum(r["anonymous"] for r in train) / max(1, len(train)),
         "hard_fraction": sum(r["hard_distractors"] for r in train) / max(1, len(train)),
         "by_source": dict(Counter(r["source"] for r in train)),
+        "removed_samples": dict(removed),
     }
     return train, val, summary
 
@@ -431,11 +484,21 @@ def main() -> None:
     train, val, summary = prepare(rows, overlap, args.seed, args.val_fraction)
     summary["args"] = {k: str(v) for k, v in vars(args).items()}
 
+    removed_samples = summary.pop("removed_samples")
+    summary["audit"] = {"train": audit(train, overlap), "val": audit(val, overlap)}
+    leaks = summary["audit"]["train"]["leaks"] + summary["audit"]["val"]["leaks"]
+
     args.out_dir.mkdir(parents=True, exist_ok=True)
+    (args.out_dir / "removed_overlap_samples.json").write_text(
+        json.dumps(removed_samples, indent=2, ensure_ascii=False) + "\n"
+    )
     pd.DataFrame(train).to_parquet(args.out_dir / "train.parquet", index=False)
     pd.DataFrame(val).to_parquet(args.out_dir / "val.parquet", index=False)
     (args.out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
+    if leaks:
+        raise SystemExit(f"AUDIT FAILED: {leaks} evaluation overlaps remain in the output")
+    print("AUDIT PASSED: no evaluation tools or queries in train/val")
 
 
 if __name__ == "__main__":

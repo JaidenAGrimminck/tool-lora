@@ -5,6 +5,7 @@ import unittest
 from tool_selection.jamal_data import EvalRecord
 from tool_selection.prepare_train_data import (
     EvalOverlap,
+    audit,
     Example,
     ToolPool,
     build_example,
@@ -96,6 +97,35 @@ class OverlapTest(unittest.TestCase):
 
     def test_unrelated_tool_passes(self):
         self.assertFalse(self.overlap.tool_overlaps(tool("get_weather", "Weather forecast for a city.")))
+
+    def test_match_reports_evidence(self):
+        hit = self.overlap.match(tool("tri", "Retrieve the dimensions, such as area and perimeter, of a triangle."))
+        self.assertEqual(hit["rule"], "same_description")
+
+    def test_prepare_removes_and_audit_is_clean(self):
+        rows = [nemotron_row(
+            [tool("triangle_properties.get"), tool("weather_now", "Current weather."),
+             tool("tri2", "Retrieve the dimensions such as area and perimeter of a triangle")],
+            [{"role": "user", "content": "weather in Rome?"},
+             {"role": "assistant", "content": "", "tool_calls": [call("weather_now")]}], uid="ok"),
+            nemotron_row([tool("triangle_properties.get"), tool("x")],
+                         [{"role": "user", "content": "q"},
+                          {"role": "assistant", "content": "", "tool_calls": [call("triangle_properties.get")]}],
+                         uid="leak")]
+        rows += [nemotron_row([tool(f"pad{i}", f"pad tool {i}"), tool(f"padb{i}", f"other pad {i}")],
+                              [{"role": "user", "content": f"p{i}"},
+                               {"role": "assistant", "content": "", "tool_calls": [call(f"pad{i}")]}],
+                              uid=f"p{i}") for i in range(30)]
+        train, val, summary = prepare({"nemotron": rows}, self.overlap, seed=0, val_fraction=0.0)
+        self.assertEqual(summary["filters"]["nemotron"]["eval_tool_overlap"], 1)
+        self.assertEqual(summary["filters"]["nemotron"]["eval_distractors_removed"], 2)
+        self.assertEqual(len(summary["removed_samples"]["eval_distractor_removed"]), 2)
+        self.assertEqual(audit(train + val, self.overlap)["leaks"], 0)
+
+    def test_audit_catches_a_leak(self):
+        leaked = {"uid": "bad", "anonymous": True, "prompts": ["User request: hello"],
+                  "context": json.dumps(tool("tool_a", "Retrieve the dimensions, such as area and perimeter, of a triangle."))}
+        self.assertEqual(audit([leaked], self.overlap)["leaks"], 1)
 
     def test_query_overlap(self):
         self.assertTrue(self.overlap.query_overlaps("find the AREA of a triangle."))
