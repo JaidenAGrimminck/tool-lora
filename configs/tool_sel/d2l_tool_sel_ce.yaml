@@ -6,8 +6,12 @@ from_pretrained_checkpoint: trained_d2l/gemma_demo/checkpoint-80000/pytorch_mode
 
 # data: built by tool_selection/prepare_train_data.py into data/raw_datasets/
 # (bump the folder version whenever the data changes: tokenized data is cached by name)
+# tool_sel_v1 was built at commit 15fdab7: no BFCL; eval tools removed by exact name,
+# exact description, or description Jaccard >= 0.8 (as answers and as distractors).
+# The advisor confirmed (Nov 5) that only verbatim eval tools and BFCL must be excluded;
+# the stricter matching added later (normalized names, stemming) is not required.
 train_ds_names:
-  - tool_sel_v2/train.parquet
+  - tool_sel_v1/train.parquet
 eval_strategy: "no"          # checkpoints are scored on the official set by eval_adapter.py
 
 # objective: cross-entropy on the correct tool name (gemma_demo used KL distillation)
