@@ -127,6 +127,31 @@ class OverlapTest(unittest.TestCase):
                   "context": json.dumps(tool("tool_a", "Retrieve the dimensions, such as area and perimeter, of a triangle."))}
         self.assertEqual(audit([leaked], self.overlap)["leaks"], 1)
 
+    def test_cases_found_by_independent_checker(self):
+        records = [EvalRecord(
+            file="hard_named_4_tools.jsonl", index=i, query=q, tools=(tool(n, d),), correct_tool=n)
+            for i, (n, d, q) in enumerate([
+                ("triangle.area", "Compute the area of a triangle.", "What is the capital of Brazil?"),
+                ("sentiment.tweet", "Analyze the sentiment of a tweet", "q2"),
+                ("db.query", "Query the database based on certain conditions.", "q3"),
+                ("math.sqrt", "Calculates the square root of a number.", "q4"),
+                ("users.age", "Return the user’s age in years.", "q5"),
+            ])]
+        overlap = EvalOverlap(records)
+        # dotted eval name vs underscore training name
+        self.assertTrue(overlap.tool_overlaps(tool("Triangle_Area", "something else")))
+        # plural / inflection rewording
+        self.assertTrue(overlap.tool_overlaps(tool("x1", "Analyze the sentiment of tweets")))
+        self.assertTrue(overlap.tool_overlaps(tool("x2", "Calculate the square root of a number")))
+        self.assertTrue(overlap.tool_overlaps(tool("x3", "Simulates querying a database based on certain conditions.")))
+        # curly vs straight apostrophe
+        self.assertTrue(overlap.tool_overlaps(tool("x4", "Return the user's age in years.")))
+        # eval query embedded in a longer training query
+        self.assertTrue(overlap.query_overlaps("Hi there! What is the capital of Brazil? Thanks."))
+        # genuinely different tools still pass
+        self.assertFalse(overlap.tool_overlaps(tool("get_news", "Fetch the latest world news headlines.")))
+        self.assertFalse(overlap.tool_overlaps(tool("weather_now", "Current weather for a city.")))
+
     def test_query_overlap(self):
         self.assertTrue(self.overlap.query_overlaps("find the AREA of a triangle."))
 

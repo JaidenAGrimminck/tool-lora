@@ -20,7 +20,7 @@ Pipeline:
 Example (Perlmutter login node):
     .venv/bin/python -m tool_selection.prepare_train_data \
         --eval-dir $PSCRATCH/tool-lora-data/eval \
-        --out-dir data/raw_datasets/tool_sel_v1
+        --out-dir data/raw_datasets/tool_sel_v2
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ import json
 import random
 import re
 import string
+import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -154,15 +155,34 @@ def _finish(source, uid, query, tools, label) -> tuple[Example | None, str]:
 # --------------------------------------------------------------- eval overlap
 
 
-def _tokens(text: str) -> set[str]:
-    text = re.sub(r"([a-z])([A-Z])", r"\1 \2", text)
-    words = re.split(r"[^A-Za-z0-9]+", text.lower())
-    return {w for w in words if len(w) > 1 and w not in STOPWORDS}
-
-
 def _normalize(text: str) -> str:
-    text = text.lower().translate(str.maketrans("", "", string.punctuation))
+    """NFKC, casefold, every Unicode punctuation/symbol -> space, collapse spaces."""
+    text = unicodedata.normalize("NFKC", text or "").casefold()
+    text = "".join(
+        " " if unicodedata.category(ch)[0] in "PS" else ch for ch in text
+    )
     return " ".join(text.split())
+
+
+def _stem(word: str) -> str:
+    """Light suffix stripping so 'calculates'/'tweets'/'querying' match their stems."""
+    for suffix, repl in (("ies", "y"), ("ing", ""), ("es", ""), ("ed", ""), ("s", "")):
+        if len(word) > len(suffix) + 3 and word.endswith(suffix):
+            word = word[: -len(suffix)] + repl
+            break
+    return word[:-1] if len(word) > 4 and word.endswith("e") else word
+
+
+def _tokens(text: str) -> set[str]:
+    text = re.sub(r"([a-z])([A-Z])", r"\1 \2", text or "")
+    words = re.split(r"[^0-9a-z]+", _normalize(text))
+    return {_stem(w) for w in words if len(w) > 1 and w not in STOPWORDS}
+
+
+def _norm_name(name: str) -> str:
+    """'triangle.area', 'Triangle-Area' and 'triangle_area' all map to 'triangle_area'."""
+    name = unicodedata.normalize("NFKC", name or "").casefold()
+    return re.sub(r"[^0-9a-z]+", "_", name).strip("_")
 
 
 class EvalOverlap:
@@ -184,7 +204,7 @@ class EvalOverlap:
             for tool in record.tools:
                 fn = tool["function"]
                 if not record.file.startswith("random_anonymous"):
-                    self.names.add(fn["name"])
+                    self.names.add(_norm_name(fn["name"]))
                 desc = _normalize(fn.get("description", ""))
                 if desc and desc not in self.descriptions:
                     self.descriptions.add(desc)
@@ -205,8 +225,8 @@ class EvalOverlap:
 
     def _match(self, tool: dict[str, Any]) -> dict[str, str] | None:
         fn = tool["function"]
-        if fn["name"] in self.names:
-            return {"rule": "same_name", "train_name": fn["name"], "eval": fn["name"]}
+        if _norm_name(fn["name"]) in self.names:
+            return {"rule": "same_name", "train_name": fn["name"], "eval": _norm_name(fn["name"])}
         desc = _normalize(fn.get("description", ""))
         if not desc:
             return None
@@ -230,7 +250,11 @@ class EvalOverlap:
         return self.match(tool) is not None
 
     def query_overlaps(self, query: str) -> bool:
-        return _normalize(query) in self.queries
+        """Exact match, or an evaluation query embedded inside the training query."""
+        q = _normalize(query)
+        if q in self.queries:
+            return True
+        return any(len(e) >= 20 and e in q for e in self.queries)
 
 
 # ------------------------------------------------------------ catalog building
