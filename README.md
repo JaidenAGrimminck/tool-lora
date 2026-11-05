@@ -21,7 +21,7 @@ All setups use the same base model, `google/gemma-2-2b-it`, and the same evaluat
 | # | Setup | How the model learns the tools | Status |
 |---|---|---|---|
 | 1 | Prompt catalog | Full tool catalog in the prompt, no adapter | **Done** on the official eval set |
-| 2 | Pretrained D2L | Adapter from the released `gemma_demo` hypernetwork, no extra training | Preliminary run on BFCL; official eval set pending |
+| 2 | Pretrained D2L | Adapter from the released `gemma_demo` hypernetwork, no extra training | **Done** on the official eval set |
 | 3 | Further-trained D2L | Adapter after continued hypernetwork training on tool-calling data | Not started |
 | 4 | Reduced-training D2L | Same as 3 with a reduced training budget (steps, data, batch size, LR) | Not started |
 
@@ -54,11 +54,26 @@ The set is built from BFCL questions, so **BFCL must not be used for training**.
 Full tables, 95% confidence intervals, and graphs:
 [`tool_selection/results/setup_1_prompt_catalog/20261103T234659Z_candidate_constrained/report/RESULTS.md`](tool_selection/results/setup_1_prompt_catalog/20261103T234659Z_candidate_constrained/report/RESULTS.md)
 
-### Setup 2 — pretrained D2L (preliminary, not on the official set)
+### Setup 2 — released pretrained `gemma_demo` D2L
 
-175/200 = **87.5%** on 200 BFCL v3 `multiple` questions (2–4 tools each). Details in
-[`PROJECT_STATUS.md`](PROJECT_STATUS.md) and [`tool_selection/README.md`](tool_selection/README.md).
-This is a sanity check only; it is not comparable to the setup 1 table above.
+| Tools | Random anonymous | Hard named | Setup 1 random | Setup 1 named |
+|---:|---:|---:|---:|---:|
+| 4 | 31.0% | 67.5% | 98.5% | 90.0% |
+| 8 | 18.5% | 51.0% | 98.5% | 80.5% |
+| 16 | 8.5% | 39.5% | 97.0% | 78.0% |
+| 24 | 5.5% | 35.0% | 96.5% | 73.5% |
+
+Setup 2 achieved **32.1% overall (513/1,600)** with 100% valid selections. Anonymous
+accuracy was only modestly above uniform chance and declined with catalog size, while
+descriptive tool names provided a large but insufficient semantic shortcut. This shows
+that the released general-purpose hypernetwork does not reliably bind tool schemas to
+opaque names without tool-selection training.
+
+Full predictions, timings, 95% confidence intervals, and graph:
+[`tool_selection/results/setup_2_pretrained_gemma_demo_official/20261105T223508Z_candidate_constrained/report/RESULTS.md`](tool_selection/results/setup_2_pretrained_gemma_demo_official/20261105T223508Z_candidate_constrained/report/RESULTS.md)
+
+The earlier 87.5% BFCL v3 `multiple` result remains an archived sanity check only; it
+used smaller 2–4-tool catalogs and is not comparable to the official eight-file table.
 
 ## Repository layout
 
@@ -67,7 +82,9 @@ This is a sanity check only; it is not comparable to the setup 1 table above.
 | `tool_selection/jamal_data.py` | Loader for the official evaluation files (shared by all setups) |
 | `tool_selection/setup1_prompt_catalog.py` | Setup 1 evaluator |
 | `tool_selection/report_setup1.py` | Tables and graphs for a setup 1 run |
-| `tool_selection/run_eval.py`, `backends.py`, … | Setup 2 evaluator (BFCL baseline) |
+| `tool_selection/setup2_pretrained_d2l.py` | Setup 2 official evaluator |
+| `tool_selection/report_setup2.py` | Setup 2 confidence intervals and graph |
+| `tool_selection/run_eval.py`, `backends.py`, … | Archived setup 2 BFCL sanity-check harness |
 | `tool_selection/scripts/` | Perlmutter Slurm scripts |
 | `tool_selection/results/` | Saved runs: predictions, summaries, manifests, reports |
 | `docs/advisor_meeting_notes.md` | Scope and guidance from Jamal |
@@ -104,6 +121,15 @@ HF_HUB_OFFLINE=1 .venv/bin/python -m tool_selection.setup1_prompt_catalog \
 ```
 
 Or as a batch job: `sbatch tool_selection/scripts/perlmutter_setup1.slurm`.
+
+Run setup 2 with the released pretrained hypernetwork:
+
+```bash
+sbatch --export=ALL,EVAL_LIMIT=2 tool_selection/scripts/perlmutter_setup2.slurm
+sbatch tool_selection/scripts/perlmutter_setup2.slurm
+.venv/bin/python -m tool_selection.report_setup2 \
+  tool_selection/results/setup_2_pretrained_gemma_demo_official/<run>/summary.json
+```
 
 ## Upstream Doc-to-LoRA
 

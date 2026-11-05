@@ -5,7 +5,19 @@ variable: the tool catalog is internalized by the released pretrained D2L hypern
 and the user query contains no tool definitions. The selected tool name is scored by
 exact set match.
 
-## Completed baseline
+## Official eight-file result
+
+The official Jamal evaluation completed on all 1,600 examples: **513/1,600 = 32.1%**
+overall with 100% valid selections. Accuracy for 4 / 8 / 16 / 24 tools was
+**31.0 / 18.5 / 8.5 / 5.5%** for random anonymous names and
+**67.5 / 51.0 / 39.5 / 35.0%** for hard named tools.
+
+Run it with `tool_selection/scripts/perlmutter_setup2.slurm`. The full report is at
+`tool_selection/results/setup_2_pretrained_gemma_demo_official/20261105T223508Z_candidate_constrained/report/RESULTS.md`.
+The BFCL result documented below predates the official dataset and is retained only as
+a smaller-catalog sanity check.
+
+## Earlier BFCL sanity check
 
 The full 200-example Perlmutter run completed with **175/200 correct (87.5%)** and a
 100% valid-selection rate. Median adapter internalization was 0.855 seconds, median

@@ -22,7 +22,7 @@ and measure the accuracy vs. training-cost trade-off. Tool *selection* only.
 | Setup | Status |
 |---|---|
 | 1. Gemma + full catalog in prompt | Done (Nov 3) — merged to main |
-| 2. Pretrained D2L adapter | Anant: 87.5% on BFCL only; needs re-run on official set |
+| 2. Pretrained D2L adapter | Done (Nov 5) — official 8-file eval complete |
 | 3. Further-trained D2L | Not started |
 | 4. Reduced-training D2L | Not started |
 
@@ -31,6 +31,15 @@ Setup 1 results (4 / 8 / 16 / 24 tools):
 - Hard named: 90.0 / 80.5 / 78.0 / 73.5%
 - Prompt ~620 → ~3,440 tokens; TTFT 42 → 238 ms; KV cache 64 → ~350 MiB per request.
 - Full report: `tool_selection/results/setup_1_prompt_catalog/20261103T234659Z_candidate_constrained/report/`
+
+Setup 2 results (4 / 8 / 16 / 24 tools):
+- Random anonymous: 31.0 / 18.5 / 8.5 / 5.5%
+- Hard named: 67.5 / 51.0 / 39.5 / 35.0%
+- Overall: 32.1% (513/1,600); valid selections: 100%.
+- Full report: `tool_selection/results/setup_2_pretrained_gemma_demo_official/20261105T223508Z_candidate_constrained/report/`
+- Interpretation: the pretrained hypernetwork relies heavily on semantic tool names and
+  does not reliably bind schemas to opaque labels; continued tool-selection training is
+  necessary rather than optional.
 
 ## Perlmutter setup (done for fm454)
 - Repo: `$PSCRATCH/tool-lora` (cloned over SSH; GitHub key on Perlmutter).
@@ -59,9 +68,9 @@ Setup 1 results (4 / 8 / 16 / 24 tools):
   eval tools; shorter runs / less data are fine; training is the main time cost.
 
 ## Next
-1. Anant: setup 2 on the official 8 files.
-2. Training data: Nemotron / Toucan → tool-selection examples in D2L's format.
-3. 5-step training smoke test on 1 GPU, then first real runs for the Nov 9 poster.
+1. Training data: Nemotron / Toucan → tool-selection examples in D2L's format.
+2. Run a 5-step training smoke test on 1 GPU, then the first real setup 3/4 runs.
+3. Compare trained checkpoints against the committed setup 1 and setup 2 tables.
 
 ## Key dates
 Nov 9 midpoint presentation · Nov 25 adapter vs. baseline comparison · Dec 7 final poster.
