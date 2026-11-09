@@ -1,9 +1,7 @@
 """Prompt format for the adapter setups (2)-(4).
 
 The hypernetwork internalizes the catalog (rendered exactly as in setup 1). The
-model-visible prompt carries only the tool *names*, which the evaluation README
-allows, plus the same instruction text setup 1 uses. Training data and the
-adapter evaluator must both use these functions so train and test match.
+model-visible prompt carries only the shared instruction text setup 1 uses, plus the user's query - no tool names, descriptions or schemas. This matches setup 2's official evaluator, the D2L paper's own evaluation protocol (query only, no context hints). Training data and the adapter evaluator must both use these functions so train and test match.
 """
 
 from __future__ import annotations
