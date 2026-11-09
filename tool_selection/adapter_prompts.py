@@ -12,7 +12,7 @@ from typing import Any
 
 from tool_selection.setup1_prompt_catalog import INSTRUCTION, render_catalog
 
-ADAPTER_PROMPT_VERSION = "adapter_names_only_v1"
+ADAPTER_PROMPT_VERSION = "adapter_query_only_v1"
 
 __all__ = [
     "ADAPTER_PROMPT_VERSION",
@@ -27,9 +27,6 @@ def render_adapter_context(tools: list[dict[str, Any]] | tuple[dict[str, Any], .
 
 
 def render_adapter_prompt(tool_names: list[str], query: str) -> str:
-    """User turn for the adapted model: names only, never descriptions or schemas."""
-    return (
-        f"Available tools: {', '.join(tool_names)}\n\n"
-        f"{INSTRUCTION}\n\n"
-        f"User request: {query}"
-    )
+    """User turn for the adapted model: instruction + query only, no tool names or schemas."""
+    del tool_names
+    return (f"{INSTRUCTION}\n\nUser request: {query}")
