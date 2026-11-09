@@ -10,9 +10,27 @@ reported per file. See the top-level [README](README.md).
 | Setup | Status on the official set |
 |---|---|
 | (1) Prompt catalog | **Complete** — `tool_selection/results/setup_1_prompt_catalog/20261103T234659Z_candidate_constrained/` |
-| (2) Pretrained D2L | Pending (preliminary BFCL result below) |
+| (2) Pretrained D2L | **Complete** — `tool_selection/results/setup_2_pretrained_gemma_demo_official/20261105T223508Z_candidate_constrained/` |
 | (3) Further-trained D2L | Not started |
 | (4) Reduced-training D2L | Not started |
+
+## Setup (2) official result
+
+The released pretrained `gemma_demo` hypernetwork achieved **513/1,600 = 32.1%**
+overall accuracy with a 100% valid-selection rate.
+
+| Tools | Random anonymous | Hard named |
+|---:|---:|---:|
+| 4 | 31.0% | 67.5% |
+| 8 | 18.5% | 51.0% |
+| 16 | 8.5% | 39.5% |
+| 24 | 5.5% | 35.0% |
+
+The catalog schemas were internalized by D2L and never appeared in the query. All files
+used the same exact instruction, catalog order, candidate-constrained greedy decoding,
+and checksummed records as setup (1). See the committed
+[`RESULTS.md`](tool_selection/results/setup_2_pretrained_gemma_demo_official/20261105T223508Z_candidate_constrained/report/RESULTS.md)
+for counts, confidence intervals, cost measurements, and the graph.
 
 ## Setup (2) preliminary result on BFCL
 
@@ -53,6 +71,5 @@ and (4). Remaining shared comparisons include deliberate catalog-size sweeps, ad
 reuse/amortization, vLLM serving measurements, and comparison with setup (1)'s
 prompt-injected catalog.
 
-The current complete result is committed. The robustness harness is also committed;
-additional A100 replay/permutation outputs and generated graphs can be added under the
-same results directory after the Perlmutter connection is re-established.
+The BFCL robustness replays are archived separately from the official evaluation. They
+do not replace the eight official per-file results above.

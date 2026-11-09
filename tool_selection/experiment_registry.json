@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "shared_contract": {
-    "dataset": "BFCL_v3_multiple",
-    "metric": "exact set match on selected tool name",
-    "prompt_template": "select_exact_name_v1",
+    "dataset": "jamal_official_8_files",
+    "metric": "exact match on correct_tool, reported per file",
+    "prompt_template": "shared_selection_instruction_v1",
     "selection_mode": "candidate_constrained",
     "seed": 5470
   },
@@ -18,8 +18,9 @@
     {
       "id": "setup_2_pretrained_gemma_demo",
       "owner": "Anant",
-      "status": "bfcl_preliminary_175_of_200_official_eval_pending",
-      "catalog_delivery": "pretrained_hypernetwork_lora"
+      "status": "complete_official_eval_8_files_513_of_1600",
+      "catalog_delivery": "pretrained_hypernetwork_lora",
+      "result_dir": "tool_selection/results/setup_2_pretrained_gemma_demo_official/20261105T223508Z_candidate_constrained"
     },
     {
       "id": "setup_3_further_trained_nemotron_toucan",
