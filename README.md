@@ -131,6 +131,61 @@ sbatch tool_selection/scripts/perlmutter_setup2.slurm
   tool_selection/results/setup_2_pretrained_gemma_demo_official/<run>/summary.json
 ```
 
+Run setup 3+ evaluation with batched inference (2–3× speedup):
+
+The batched evaluator groups queries by tool catalog and internalizes the adapter once
+per catalog instead of once per query. It outputs predictions in JSONL, a detailed CSV
+for manual analysis, and aggregated statistics.
+
+**Interactive (quick check):**
+
+```bash
+salloc -A m4999_g -C "gpu&hbm80g" -q shared_interactive -N 1 --gpus 1 -c 32 -t 00:30:00
+HF_HUB_OFFLINE=1 python -m tool_selection.eval_adapter_batched \
+  --checkpoint train_outputs/runs/<checkpoint>/pytorch_model.bin \
+  --experiment-id setup_3_my_training \
+  --data-dir $PSCRATCH/tool-lora-data/eval \
+  --batch-size 4 \
+  --limit 20                          # optional: test on 20 examples per file
+```
+
+**Batch job submission:**
+
+Create `eval_batched.sh` in the repo root:
+
+```bash
+#!/bin/bash
+#SBATCH --account=m4999_g
+#SBATCH --constraint=gpu&hbm80g
+#SBATCH --qos=shared
+#SBATCH --ntasks=1
+#SBATCH --gpus-per-task=1
+#SBATCH --cpus-per-task=32
+#SBATCH --time=00:30:00
+#SBATCH --output=eval-batched-%j.out
+
+export HF_HOME=$PSCRATCH/huggingface
+export HF_HUB_OFFLINE=1
+
+cd $PSCRATCH/tool-lora
+source .venv/bin/activate
+python -m tool_selection.eval_adapter_batched \
+  --checkpoint train_outputs/runs/<checkpoint>/pytorch_model.bin \
+  --experiment-id setup_3_my_training \
+  --data-dir $PSCRATCH/tool-lora-data/eval \
+  --batch-size 4
+```
+
+Then submit: `sbatch eval_batched.sh`
+
+**Output files** (in `tool_selection/results/<experiment-id>/<timestamp>/`):
+
+- `predictions_*.jsonl` — per-file predictions with all metrics
+- `results_analysis.csv` — combined results: input prompts, outputs, predictions, ground truth
+- `results_analysis_*.csv` — per-file CSV for analysis
+- `summary.json` — aggregate accuracy, timing, memory stats
+- `manifest.json` — checkpoint, model, git state, environment
+
 ## Upstream Doc-to-LoRA
 
 This repository is built on the official Doc-to-LoRA implementation by Sakana AI
