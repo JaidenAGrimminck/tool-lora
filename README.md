@@ -186,6 +186,8 @@ Then submit: `sbatch eval_batched.sh`
 - `summary.json` — aggregate accuracy, timing, memory stats
 - `manifest.json` — checkpoint, model, git state, environment
 
+**CSV column reference:** [`tool_selection/CSV_SCHEMA.md`](tool_selection/CSV_SCHEMA.md) documents all columns (inputs, outputs, timing, memory) and includes analysis examples.
+
 ## Upstream Doc-to-LoRA
 
 This repository is built on the official Doc-to-LoRA implementation by Sakana AI
