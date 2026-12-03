@@ -6,6 +6,7 @@
 #SBATCH --ntasks=1
 #SBATCH --gpus-per-task=1
 #SBATCH --cpus-per-task=32
+#SBATCH --mem=96G
 #SBATCH --time=09:00:00
 #SBATCH --no-requeue
 #SBATCH --output=qonly-pilot-%j.out
@@ -18,6 +19,9 @@ export HF_HUB_OFFLINE=1
 export WANDB_MODE=offline
 export WANDB_PROJECT=tool-lora-query-only-pilot
 export PYTHONUNBUFFERED=1
+export D2L_PREPROCESS_WORKERS=1
+export D2L_PREPROCESS_BATCH_SIZE=256
+export D2L_PREPROCESS_WRITER_BATCH_SIZE=128
 
 test -r tmp/query_only_pilot/manifest.json
 test -r trained_d2l/gemma_demo/checkpoint-80000/pytorch_model.bin

@@ -24,6 +24,7 @@ from ctx_to_lora.data.definitions import (
     TRANSFORMED_DATA_DIR,
 )
 from ctx_to_lora.data.packing import pack_batch
+from ctx_to_lora.data.preprocessing_limits import workers, batch_size, writer_batch_size
 from ctx_to_lora.data.preprocessing_fn import get_preprocessing_fn
 from ctx_to_lora.data.self_gen_template import QA_PROMPT_TEMPLATE
 from ctx_to_lora.utils import check_is_iterable, concat_list
@@ -233,18 +234,18 @@ def load_and_process_dataset(
     ds = ds.map(
         get_preprocessing_fn(ds_name, is_eval),
         remove_columns=cols_to_remove,
-        num_proc=16,
+        num_proc=workers(16),
     )
     ds = ds.filter(
         filter_none,
         batched=False,
-        num_proc=16,
+        num_proc=workers(16),
     )
     if add_negative_prompt and "context" in ds:
         ds = ds.map(
             add_negative_prompt_fn,
             batched=True,
-            batch_size=100_000,
+            batch_size=batch_size(100_000),
             # num_proc=num_proc,
         )
     return ds
@@ -320,7 +321,7 @@ def get_tokenized_dataset(
             )
         return tokenized_ds
 
-    num_proc = 4
+    num_proc = workers(4)
     ds = load_and_process_dataset(
         **load_and_process_kwargs,
         num_proc=num_proc,
@@ -363,7 +364,7 @@ def get_tokenized_dataset(
 
     if ("train" in split) and is_caching_enabled():
         tokenized_ds = tokenized_ds.shuffle()
-        tokenized_ds.save_to_disk(ds_path, num_proc=16)
+        tokenized_ds.save_to_disk(ds_path, num_proc=workers(16))
         # force reload from disk for fingerprint consistency
         tokenized_ds = datasets.load_from_disk(ds_path)
 
@@ -401,7 +402,7 @@ def construct_and_tokenize_ctx_qa(
     # for sft + chat_model, we need to convert the dataset to chat format
     if "input_ids" in ds.column_names and "response_start_end" in ds.column_names:
         # already tokenized dataset (e.g., self-gen qa data)
-        tokenized_ds = ds.map(get_labels_from_input_ids, num_proc=16)
+        tokenized_ds = ds.map(get_labels_from_input_ids, num_proc=workers(16))
     else:
         # construct messages from prompts and responses
         # add "messages_list" field
@@ -411,7 +412,7 @@ def construct_and_tokenize_ctx_qa(
                 "add_ctx_to_chat": add_ctx_to_chat,
                 "add_self_distill_template": add_self_distill_template,
             },
-            num_proc=16,
+            num_proc=workers(16),
         )
         # add `input_ids`, `attention_mask`, `labels`
         os.environ["TOKENIZERS_PARALLELISM"] = "true"
@@ -420,7 +421,8 @@ def construct_and_tokenize_ctx_qa(
         tokenized_ds = ds.map(
             get_sft_prompt_formatting_fn(tokenizer),
             batched=True,
-            batch_size=100_000,
+            batch_size=batch_size(100_000),
+            writer_batch_size=writer_batch_size(),
         )
 
     tokenized_ds = tokenized_ds.remove_columns(
@@ -428,7 +430,7 @@ def construct_and_tokenize_ctx_qa(
     )
     tokenized_ds = tokenized_ds.filter(
         lambda x: bool(x["input_ids"]),  # remove empty "input_ids"
-        num_proc=16,
+        num_proc=workers(16),
     )
 
     if need_ctx_ids:
@@ -441,7 +443,8 @@ def construct_and_tokenize_ctx_qa(
                 detokenize_ctx_text,
                 fn_kwargs={"tokenizer": tokenizer},
                 batched=True,
-                batch_size=100_000,
+                batch_size=batch_size(100_000),
+                writer_batch_size=writer_batch_size(),
                 remove_columns=["ctx_ids"],
             )
 
@@ -453,7 +456,8 @@ def construct_and_tokenize_ctx_qa(
                 tokenize_ctx_text,
                 fn_kwargs={"tokenizer": ctx_tokenizer},
                 batched=True,
-                batch_size=100_000,
+                batch_size=batch_size(100_000),
+                writer_batch_size=writer_batch_size(),
                 remove_columns=["context"],
             )
 
@@ -475,7 +479,7 @@ def construct_and_tokenize_ctx_qa(
         tokenized_ds = tokenized_ds.map(
             split_too_long_ctx,
             fn_kwargs=split_ctx_kwargs,
-            num_proc=16,
+            num_proc=workers(16),
         )
 
         logging.info(f"Num samples after ctx chunking: {len(tokenized_ds)}")
@@ -493,8 +497,9 @@ def construct_and_tokenize_ctx_qa(
             split_too_long_qas,
             fn_kwargs=split_qa_kwargs,
             batched=True,
-            batch_size=12_500,
-            num_proc=16,
+            batch_size=batch_size(12_500),
+            num_proc=workers(16),
+            writer_batch_size=writer_batch_size(),
         )
     if "train" not in split:
         # squeeze since we always have one query per sample in eval
@@ -1016,6 +1021,8 @@ def pack(
     seed: int,
     num_proc: int = 0,
 ):
+    if num_proc:
+        num_proc = workers(num_proc)
     kwargs = dict(
         max_packed_inp_len=max_packed_inp_len,
         max_packed_ctx_len=max_packed_ctx_len,
@@ -1053,7 +1060,8 @@ def pack(
                 "metadata_path": f"{ds_path}/packing_metadata.json",
             },
             batched=True,
-            batch_size=125_000,
+            batch_size=batch_size(125_000),
+            writer_batch_size=writer_batch_size(),
             num_proc=num_proc,
             remove_columns=train_ds.column_names,
         )

@@ -154,7 +154,10 @@ def update_state(**values) -> dict:
     data = json.loads(path.read_text()) if path.exists() else {}
     data.update(values)
     data["updated_at_unix"] = time.time()
-    data["gpu_hours_elapsed"] = max(0, time.time() - float(os.environ["PILOT_JOB_STARTED_AT"])) / 3600
+    elapsed = max(0, time.time() - float(os.environ["PILOT_JOB_STARTED_AT"]))
+    prior = int(os.environ.get("PILOT_PRIOR_GPU_SECONDS", "0"))
+    data["gpu_hours_this_job"] = elapsed / 3600
+    data["gpu_hours_elapsed"] = (prior + elapsed) / 3600
     write_json(path, data)
     return data
 
@@ -179,9 +182,24 @@ def train() -> None:
     import ctx_to_lora.trainer as trainers
 
     started_job = float(os.environ["PILOT_JOB_STARTED_AT"])
+    prior_seconds = int(os.environ.get("PILOT_PRIOR_GPU_SECONDS", "0"))
+    if prior_seconds < 0 or prior_seconds >= JOB_SECONDS - EVAL_RESERVE_SECONDS - SAFETY_SECONDS:
+        raise ValueError("Insufficient remaining pilot budget")
+    # These settings affect host-memory use, not the optimization recipe.
+    import yaml
+    runtime_config = yaml.safe_load(config.read_text())
+    runtime_config.update(dataloader_num_workers=0, dataloader_prefetch_factor=None)
+    config = state_path().parent / "config.yaml"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text(yaml.safe_dump(runtime_config, sort_keys=False))
     update_state(phase="initializing_training", dataset_version=VERSION, requested_steps=MAX_STEPS,
                  budget_gpu_hours_maximum=9, job_id=os.environ["SLURM_JOB_ID"],
                  job_started_at_unix=started_job,
+                 prior_gpu_seconds=prior_seconds, runtime_config=str(config),
+                 runtime_config_sha256=sha256(config),
+                 preprocessing_workers=os.environ.get("D2L_PREPROCESS_WORKERS"),
+                 preprocessing_batch_size=os.environ.get("D2L_PREPROCESS_BATCH_SIZE"),
+                 runtime_git_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                  comparison_note="Same optimizer steps; shorter inputs can change packed example exposure")
 
     class Progress(TrainerCallback):
@@ -193,13 +211,13 @@ def train() -> None:
         def on_step_end(self, args, state, control, **kwargs):
             elapsed = time.time() - self.started_training
             rate = elapsed / max(1, state.global_step - self.initial_step)
-            stop = budget_stop(state.global_step, time.time() - started_job, rate)
+            stop = budget_stop(state.global_step, prior_seconds + time.time() - started_job, rate)
             if state.global_step % 50 == 0 or stop:
                 eta = max(0, MAX_STEPS - state.global_step) * rate
                 update_state(phase="training", step=state.global_step, seconds_per_step=rate,
                              training_eta_seconds=eta, stopping_for_budget=stop)
                 print("PILOT_PROGRESS step={}/{} GPU_hours={:.2f}/9 sec_per_step={:.2f} ETA_to_4000={:.2f}h".format(
-                    state.global_step, MAX_STEPS, (time.time() - started_job) / 3600, rate, eta / 3600), flush=True)
+                    state.global_step, MAX_STEPS, (prior_seconds + time.time() - started_job) / 3600, rate, eta / 3600), flush=True)
             if stop:
                 # Select an existing matching 500-step checkpoint after training stops.
                 control.should_training_stop = True
@@ -304,6 +322,62 @@ def monitor(job: str) -> None:
         print("Check squeue/sacct for current scheduler state; estimates begin after the first 50 steps.")
 
 
+def retry_budget(accounting: str, previous_job: str) -> tuple[int, str]:
+    rows = [line.split('|') for line in accounting.splitlines() if line.strip()]
+    matches = [row for row in rows if row[0].strip() == previous_job]
+    if len(matches) != 1:
+        raise ValueError("Could not identify the previous allocation in sacct")
+    _, state, elapsed, allocation = matches[0][:4]
+    if state.strip() not in {"OUT_OF_MEMORY", "FAILED", "CANCELLED", "TIMEOUT"}:
+        raise ValueError("Previous job is not a failed, ended allocation: " + state)
+    gpu = re.search(r'(?:^|,)gres/gpu=(\d+)(?:,|$)', allocation.strip())
+    if not gpu or int(gpu.group(1)) != 1:
+        raise ValueError("Cannot verify that the previous job used exactly one GPU")
+    consumed = int(elapsed.strip())
+    remaining = JOB_SECONDS - consumed
+    if consumed < 0 or remaining <= EVAL_RESERVE_SECONDS + SAFETY_SECONDS:
+        raise ValueError("Insufficient remaining budget for this retry")
+    return consumed, "{:02d}:{:02d}:{:02d}".format(remaining // 3600, remaining % 3600 // 60, remaining % 60)
+
+
+def retry(previous_job: str) -> None:
+    if not previous_job.isdigit():
+        raise ValueError("Expected a numeric Slurm job ID")
+    request = MANIFEST.parent / ("retry_from_" + previous_job + ".json")
+    if request.exists():
+        raise ValueError("A retry was already requested for this job; check its saved record before spending more GPU time")
+    accounting = subprocess.check_output([
+        'sacct', '-X', '-n', '-P', '-j', previous_job, '-S', '2026-12-01',
+        '--format=JobIDRaw,State%30,ElapsedRaw,AllocTRES%200'], text=True)
+    consumed, walltime = retry_budget(accounting, previous_job)
+    old_state = json.loads((ROOT / 'pilot_outputs' / ('job-' + previous_job) / 'status.json').read_text())
+    if old_state.get('prior_gpu_seconds', 0):
+        raise ValueError("This helper authorizes the first retry only; later attempts need cumulative accounting")
+    if old_state.get('actual_steps', 0) or old_state.get('step', 0):
+        raise ValueError("Previous job reached training steps; inspect its checkpoints before restarting")
+    lock = MANIFEST.parent / 'gpu_job.lock'
+    if (lock / 'job_id').read_text().strip() != previous_job:
+        raise ValueError("The submission lock does not belong to the failed job")
+    script = ROOT / 'tool_selection/scripts/perlmutter_query_only_pilot.slurm'
+    submit = ['sbatch', '--parsable', '--time=' + walltime,
+              '--export=ALL,PILOT_PRIOR_GPU_SECONDS=' + str(consumed), str(script)]
+    # Check scheduler/account/memory policy without allocating a GPU first.
+    subprocess.run(['sbatch', '--test-only'] + submit[2:], cwd=ROOT, check=True)
+    with request.open('x') as handle:
+        json.dump({'previous_job': previous_job, 'consumed_gpu_seconds': consumed,
+                   'remaining_walltime': walltime, 'accounting': accounting}, handle, indent=2)
+    lock.rename(MANIFEST.parent / ('gpu_job_' + previous_job + '.lock'))
+    job = subprocess.check_output(submit, cwd=ROOT, text=True).strip().split(';', 1)[0]
+    if not job.isdigit():
+        raise ValueError("Unexpected sbatch result; inspect the retry record")
+    (MANIFEST.parent / 'last_job_id').write_text(job + '\n')
+    record = json.loads(request.read_text())
+    record['submitted_job'] = job
+    write_json(request, record)
+    print('Retry job ID: ' + job)
+    print('Previous GPU time: {} seconds. New maximum: {}. Total ceiling: 9 GPU-hours.'.format(consumed, walltime))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -311,6 +385,8 @@ def main() -> None:
     prep.add_argument("--source", type=Path, default=Path("/global/cfs/cdirs/m4999/farhan-data/tool_sel_v1"))
     commands.add_parser("train")
     commands.add_parser("compare")
+    again = commands.add_parser("retry")
+    again.add_argument("previous_job")
     status = commands.add_parser("monitor")
     status.add_argument("job_id")
     args = parser.parse_args()
@@ -320,6 +396,8 @@ def main() -> None:
         train()
     elif args.command == "compare":
         compare()
+    elif args.command == "retry":
+        retry(args.previous_job)
     else:
         monitor(args.job_id)
 
