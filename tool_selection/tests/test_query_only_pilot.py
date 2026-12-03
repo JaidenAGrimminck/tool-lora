@@ -112,7 +112,7 @@ class BudgetTest(unittest.TestCase):
                 policy_check.assert_called_once()
                 self.assertEqual(policy_check.call_args.args[0][:2], ['sbatch', '--test-only'])
                 submission = output.call_args.args[0]
-                self.assertIn('--time=08:52:54', submission)
+                self.assertIn('--time=08:52:00', submission)
                 self.assertIn('--export=ALL,PILOT_PRIOR_GPU_SECONDS=426', submission)
                 self.assertEqual((manifest.parent / 'last_job_id').read_text(), '999999\n')
                 self.assertTrue((manifest.parent / 'gpu_job_62527960.lock').is_dir())
@@ -130,7 +130,7 @@ class BudgetTest(unittest.TestCase):
 
     def test_retry_deducts_failed_allocation_from_nine_hours(self):
         accounting = '62527960|OUT_OF_MEMORY|426|cpu=32,gres/gpu:a100=1,gres/gpu=1,mem=57472M,node=1|\n'
-        self.assertEqual(retry_budget(accounting, '62527960'), (426, '08:52:54'))
+        self.assertEqual(retry_budget(accounting, '62527960'), (426, '08:52:00'))
 
     def test_retry_rejects_running_or_multiple_gpu_jobs(self):
         for accounting in ['62527960|RUNNING|426|gres/gpu=1|',

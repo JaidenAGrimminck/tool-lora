@@ -334,7 +334,8 @@ def retry_budget(accounting: str, previous_job: str) -> tuple[int, str]:
     if not gpu or int(gpu.group(1)) != 1:
         raise ValueError("Cannot verify that the previous job used exactly one GPU")
     consumed = int(elapsed.strip())
-    remaining = JOB_SECONDS - consumed
+    # Slurm rounds second-valued limits upward; round down to avoid exceeding the budget.
+    remaining = (JOB_SECONDS - consumed) // 60 * 60
     if consumed < 0 or remaining <= EVAL_RESERVE_SECONDS + SAFETY_SECONDS:
         raise ValueError("Insufficient remaining budget for this retry")
     return consumed, "{:02d}:{:02d}:{:02d}".format(remaining // 3600, remaining % 3600 // 60, remaining % 60)
