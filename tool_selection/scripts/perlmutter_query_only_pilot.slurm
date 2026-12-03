@@ -6,7 +6,6 @@
 #SBATCH --ntasks=1
 #SBATCH --gpus-per-task=1
 #SBATCH --cpus-per-task=32
-#SBATCH --mem=96G
 #SBATCH --time=09:00:00
 #SBATCH --no-requeue
 #SBATCH --output=qonly-pilot-%j.out
