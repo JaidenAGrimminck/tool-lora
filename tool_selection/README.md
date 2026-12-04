@@ -81,8 +81,10 @@ For a quick GPU check before all 200 examples:
 bash tool_selection/scripts/run_baseline.sh --limit 2
 ```
 
-On Perlmutter, the included batch job installs the pinned environment, downloads the
-released checkpoint, and runs the evaluator. Submit a two-example validation first:
+On Perlmutter, prepare the pinned environment, Hugging Face cache, and checkpoint
+on the login node using the [repository setup instructions](../README.md#running-on-perlmutter).
+Submit the batch job from that checkout. It uses the existing environment and
+cache in offline mode. Submit a two-example validation first:
 
 ```bash
 sbatch --export=ALL,EVAL_LIMIT=2 tool_selection/scripts/perlmutter_baseline.slurm
@@ -121,4 +123,21 @@ dataset, seed, query wording, scoring, and catalog ordering fixed. Only catalog 
 or the assigned hypernetwork training configuration should change. Catalog-size sweeps
 should be added as a separate experiment axis rather than silently modifying this
 baseline.
+
+For new training, build `data/raw_datasets/tool_sel_v2` with
+`python -m tool_selection.prepare_train_data` and select
+`CONFIG=configs/tool_sel/d2l_tool_sel_v2_ce.yaml` in the training job.
+The builder records the pinned source revisions and seed in `summary.json`; supply
+`--source-revision SOURCE=FULL_SHA` once per source to replay them. Both splits
+must pass the overlap checks before publication. The historical `tool_sel_v1`
+dataset and its training config use `adapter_names_only_v1`; `tool_sel_v2` uses
+`adapter_query_only_v1`. Label the training version explicitly when evaluating a
+checkpoint. A query-only evaluation of a legacy checkpoint is a cross-prompt comparison.
+
+See the [Perlmutter verification checklist](AUDIT_VERIFICATION.md) before using
+results from the corrected evaluator and benchmarks.
+
+## Retrieval baselines
+
+`tool_selection/eval_retrieval.py` ranks each catalog with BM25 or `BAAI/bge-small-en-v1.5`, then either takes the top tool or reranks that subset. Plain Gemma reranking matches setup 1. Optional D2L reranking matches the adapter chat wrap, internalizes the full catalog, and still cannot emit a tool that was not retrieved. Commands and the CPU-versus-GPU split are in `tool_selection/RETRIEVAL.md`.
 

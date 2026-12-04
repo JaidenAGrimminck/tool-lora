@@ -1,7 +1,14 @@
 import json
+import os
 import random
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
+from tool_selection.compare_checkpoints import compare_states
 from tool_selection.jamal_data import EvalRecord
 from tool_selection.prepare_train_data import (
     EvalOverlap,
@@ -12,7 +19,9 @@ from tool_selection.prepare_train_data import (
     extract_nemotron,
     extract_toucan,
     prepare,
+    publish_dataset,
 )
+from tool_selection.verify_overlap_independent import iter_rows, verify_overlap
 
 
 def tool(name, description="does a thing"):
@@ -179,12 +188,13 @@ class BuildTest(unittest.TestCase):
             else:
                 self.assertEqual(row["responses"][0], example.label)
             prompt = row["prompts"][0]
-            self.assertIn(", ".join(names), prompt)
-            self.assertNotIn("description", prompt)
+            self.assertNotIn("Available tools:", prompt)
+            self.assertTrue(all(name not in prompt for name in names))
             self.assertTrue(prompt.endswith(f"User request: {example.query}"))
 
     def test_heldout_label_tools_never_in_train(self):
-        rows = [nemotron_row([tool(f"f{i}"), tool(f"g{i}")],
+        rows = [nemotron_row([tool(f"f{i}", f"isolated-identity-{i}-end"), tool(f"g{i}"),
+                              tool(f"F{(i + 1) % 100}", f"isolated-identity-{(i + 1) % 100}-end")],
                              [{"role": "user", "content": f"q{i}"},
                               {"role": "assistant", "content": "", "tool_calls": [call(f"f{i}")]}],
                              uid=str(i)) for i in range(100)]
@@ -194,6 +204,30 @@ class BuildTest(unittest.TestCase):
         val_labels = {r["original_label"] for r in val}
         self.assertTrue(val_labels)
         self.assertFalse(train_labels & val_labels)
+        self.assertGreater(summary["filters"]["nemotron"]["held_out_distractors_removed"], 0)
+        self.assertTrue(all(f"isolated-identity-{name[1:]}-end" not in row["context"]
+                            for name in val_labels for row in train))
+
+    def test_build_is_stable_across_python_hash_seeds(self):
+        code = """
+import json
+from tool_selection.tests.test_prepare_train_data import tool, nemotron_row, call, prepare
+rows = [
+    nemotron_row([tool(f"select{i}", " ".join(f"token{k}" for k in range(i, i + 30))),
+                  tool(f"extra{i}", f"extra argument {i}")],
+                 [{"role": "user", "content": f"request {i}"},
+                  {"role": "assistant", "tool_calls": [call(f"select{i}")]}], str(i))
+    for i in range(64)
+]
+print(json.dumps(prepare({"nemotron": rows}, None, 47, 0.1), sort_keys=True))
+"""
+        def build(hash_seed):
+            return subprocess.check_output(
+                [sys.executable, "-c", code],
+                cwd=Path(__file__).resolve().parents[2],
+                env={**os.environ, "PYTHONHASHSEED": str(hash_seed)},
+            )
+        self.assertEqual(build(1), build(2))
 
     def test_distractors_come_from_the_same_source(self):
         def nrow(i):
@@ -217,6 +251,78 @@ class BuildTest(unittest.TestCase):
                 continue
             prefixed = [n.startswith("srv-") for n in names]
             self.assertTrue(all(prefixed) if row["source"] == "toucan" else not any(prefixed))
+
+
+class PublicationTest(unittest.TestCase):
+    def test_publish_only_after_independent_audit(self):
+        from tool_selection.jamal_data import EVAL_FILES
+
+        train = {"context": json.dumps(tool("local_tool", "floral arrangements")),
+                 "prompts": ["User request: need flowers"], "responses": ["local_tool"],
+                 "uid": "train-one", "source": "nemotron", "anonymous": False,
+                 "original_label": "local_tool"}
+        val = {**train, "uid": "val-one"}
+        eval_row = {"query": "predict weather", "correct_tool": "forecast",
+                    "tools": [tool("forecast", "temperature outlook")]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            eval_dir, destination = root / "eval", root / "tool_sel_v2"
+            eval_dir.mkdir()
+            for name in EVAL_FILES:
+                (eval_dir / name).write_text(json.dumps(eval_row) + "\n")
+
+            def verify_synthetic(data, stage):
+                self.assertFalse(destination.exists())
+                return verify_overlap(data, stage, verify=False)
+
+            module = "tool_selection.verify_overlap_independent.verify_overlap"
+            with patch(module, side_effect=verify_synthetic):
+                with self.assertRaisesRegex(ValueError, "answer.*not found"):
+                    publish_dataset(destination, eval_dir, [train], [dict(val, responses=["absent"])],
+                                    {"removed_samples": {}}, EvalOverlap([]))
+                self.assertFalse(destination.exists())
+                publish_dataset(destination, eval_dir, [train], [val],
+                                {"removed_samples": {}}, EvalOverlap([]))
+                self.assertEqual([split for split, _ in iter_rows(destination)], ["train", "val"])
+                with self.assertRaises(FileExistsError):
+                    publish_dataset(destination, eval_dir, [train], [val],
+                                    {"removed_samples": {}}, EvalOverlap([]))
+
+    def test_verifier_rejects_missing_empty_and_incomplete_splits(self):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaises(FileNotFoundError):
+                list(iter_rows(root))
+            train = root / "train.parquet"
+            pq.write_table(pa.table({"context": pa.array([], type=pa.string())}), train)
+            with self.assertRaisesRegex(ValueError, "empty split"):
+                list(iter_rows(root))
+            pq.write_table(pa.table({"context": ["{}"]}), train)
+            with self.assertRaisesRegex(ValueError, "missing columns"):
+                list(iter_rows(root))
+
+
+class CheckpointTest(unittest.TestCase):
+    def test_normalizes_legacy_config_and_rejects_invalid_architecture(self):
+        import torch
+
+        old = {"base_model_name_or_path": "gemma", "hypernet_config": {"latent_size": 4},
+               "ctx_encoder_args": {"layer_idx": 3}, "_orig_mod.head": torch.zeros(2)}
+        new = {"base_model_name_or_path": "gemma",
+               "hypernet_config": {"latent_size": 4, "num_pre_head_layers": 4,
+                                   "use_per_rank_bias": False, "use_bias": True},
+               "ctx_encoder_args": {"layer_idx": 3}, "head": torch.ones(2)}
+        self.assertEqual(compare_states(old, new)[0], [])
+        self.assertIn("shape mismatch", compare_states(old, dict(new, head=torch.ones(3)))[0][0])
+        self.assertIn("ctx_encoder_args changed",
+                      compare_states(old, dict(new, ctx_encoder_args={"layer_idx": 4}))[0])
+        invalid_before = {**old, "_orig_mod.head": torch.tensor([0.0, float("nan")])}
+        self.assertIn("before: invalid or non-finite tensor head", compare_states(invalid_before, new)[0])
+        self.assertIn("after: duplicate normalized tensor key head",
+                      compare_states(old, {**new, "_orig_mod.head": torch.ones(2)})[0])
 
 
 if __name__ == "__main__":

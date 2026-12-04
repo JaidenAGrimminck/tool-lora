@@ -8,30 +8,26 @@
 #SBATCH --time=00:30:00
 #SBATCH --output=eval-batched-%j.out
 
-export HF_HOME=$PSCRATCH/huggingface
+set -euo pipefail
+
+export HF_HOME="${HF_HOME:-$PSCRATCH/huggingface}"
 export HF_HUB_OFFLINE=1
 
-cd $PSCRATCH/tool-lora
-source .venv/bin/activate
+cd "${TOOL_LORA_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"
 
-# Defaults (override with: sbatch --export=ALL,CHECKPOINT=/path/to/checkpoint.bin,EXPERIMENT_ID=my_exp,BATCH_SIZE=4)
-CHECKPOINT="${CHECKPOINT:-/global/cfs/cdirs/m4999/farhan-data/checkpoints/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-5000/pytorch_model.bin}"
-EXPERIMENT_ID="${EXPERIMENT_ID:-setup3_batched_eval}"
-BATCH_SIZE="${BATCH_SIZE:-4}"
-EVAL_LIMIT="${EVAL_LIMIT:-}"
+: "${CHECKPOINT:?Set CHECKPOINT to the checkpoint file}"
+EXPERIMENT_ID="${EXPERIMENT_ID:-setup3_adapter_reuse}"
 
-echo "Running batched evaluation:"
-echo "  Checkpoint: $CHECKPOINT"
-echo "  Experiment ID: $EXPERIMENT_ID"
-echo "  Batch size: $BATCH_SIZE"
-[ -n "$EVAL_LIMIT" ] && echo "  Limit: $EVAL_LIMIT"
+args=()
+if [[ -n "${EVAL_LIMIT:-}" ]]; then args+=(--limit "$EVAL_LIMIT"); fi
+if [[ -n "${TRAINING_PROMPT_VERSION:-}" ]]; then
+  args+=(--training-prompt-version "$TRAINING_PROMPT_VERSION")
+fi
 
-EVAL_ARGS="--batch-size $BATCH_SIZE"
-[ -n "$EVAL_LIMIT" ] && EVAL_ARGS="$EVAL_ARGS --limit $EVAL_LIMIT"
-
-python -m tool_selection.eval_adapter_batched \
+.venv/bin/python -m tool_selection.eval_adapter_batched \
   --checkpoint "$CHECKPOINT" \
   --experiment-id "$EXPERIMENT_ID" \
-  --data-dir $PSCRATCH/tool-lora-data/eval \
-  --output-root tool_selection/results/ \
-  $EVAL_ARGS
+  --data-dir "${DATA_DIR:-$PSCRATCH/tool-lora-data/eval}" \
+  --prompt-mode "${PROMPT_MODE:-query_only}" \
+  --output-root "${OUTPUT_ROOT:-tool_selection/results}" \
+  "${args[@]}"

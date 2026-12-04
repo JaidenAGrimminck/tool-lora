@@ -1,0 +1,13 @@
+# CLEF-Flash only. Do not install this into the D2L .venv and do not uv sync it
+# into the project lockfile.
+#
+# torch 2.11.0+cu128 is published on the PyTorch CUDA 12.8 index.
+# Perlmutter driver 580.196.07 can load a CUDA 12.8 wheel. If pip does not find
+# this wheel, stop and match nvidia-smi. Do not upgrade the D2L environment.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+transformers==5.10.2
+accelerate
+safetensors
+huggingface_hub
+pillow

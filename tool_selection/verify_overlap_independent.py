@@ -193,18 +193,19 @@ class Eval:
 # ------------------------------------------------------------------- scanning
 
 
+REQUIRED_COLUMNS = ("context", "prompts", "responses", "uid", "source", "anonymous", "original_label")
+
+
 def iter_rows(data_dir: Path):
     import pyarrow.parquet as pq
 
-    cols = ["context", "prompts", "responses", "uid", "source", "anonymous", "original_label"]
     for split in ("train", "val"):
         path = data_dir / f"{split}.parquet"
-        if not path.exists():
-            print(f"warning: {path} missing", file=sys.stderr)
-            continue
         pf = pq.ParquetFile(path)
-        present = [c for c in cols if c in pf.schema_arrow.names]
-        for batch in pf.iter_batches(batch_size=4096, columns=present):
+        missing = set(REQUIRED_COLUMNS) - set(pf.schema_arrow.names)
+        if missing or pf.metadata.num_rows == 0:
+            raise ValueError(f"{path}: empty split or missing columns {sorted(missing)}")
+        for batch in pf.iter_batches(batch_size=4096, columns=REQUIRED_COLUMNS):
             for row in batch.to_pylist():
                 yield split, row
 
@@ -214,16 +215,15 @@ def extract_query(prompt: str) -> str:
     return prompt.split(marker, 1)[1] if marker in prompt else prompt
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--eval-dir", type=Path, required=True)
-    ap.add_argument("--data-dir", type=Path, required=True)
-    ap.add_argument("--no-verify", action="store_true",
-                    help="skip SHA-256 check of eval files (synthetic local tests ONLY)")
-    args = ap.parse_args()
-    t0 = time.time()
+def _nonempty(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
 
-    ev = Eval(args.eval_dir, verify=not args.no_verify)
+
+def verify_overlap(eval_dir: Path, data_dir: Path, *, verify: bool = True) -> dict[str, Any]:
+    t0 = time.time()
+    ev = Eval(eval_dir, verify=verify)
+    if not ev.n_records:
+        raise ValueError("evaluation set is empty")
     print(f"eval: {ev.n_records} records, {len(ev.names)} named tools, "
           f"{len(ev.desc_exact)} unique descriptions, {len(ev.queries)} unique queries, "
           f"{len(ev.correct_desc)} correct-tool descriptions")
@@ -232,7 +232,7 @@ def main() -> int:
     examples: dict[str, list[dict]] = defaultdict(list)
     max_j_hist: Counter[str] = Counter()
     rows_flagged: dict[str, set] = defaultdict(set)
-    tool_cache: dict[int, tuple] = {}
+    tool_cache: dict[tuple[str, bool], tuple] = {}
     n_rows = Counter()
     n_tool_slots = 0
 
@@ -273,11 +273,18 @@ def main() -> int:
         found.append(("_maxj", {"v": bj}))
         return found
 
-    for split, row in iter_rows(args.data_dir):
+    for split, row in iter_rows(data_dir):
         n_rows[split] += 1
-        anonymous = bool(row.get("anonymous"))
-        prompts = row.get("prompts") or [""]
-        responses = row.get("responses") or [""]
+        location = f"{split} row {n_rows[split]} ({row['uid']})"
+        anonymous = row["anonymous"]
+        prompts, responses = row["prompts"], row["responses"]
+        if not isinstance(anonymous, bool) or not all(
+            _nonempty(row[key]) for key in ("context", "uid", "source", "original_label")
+        ):
+            raise ValueError(f"{location}: missing or invalid metadata or catalog")
+        if (not isinstance(prompts, list) or len(prompts) != 1 or not _nonempty(extract_query(prompts[0]) if isinstance(prompts[0], str) else None)
+            or not isinstance(responses, list) or len(responses) != 1 or not _nonempty(responses[0])):
+            raise ValueError(f"{location}: expected a nonempty prompt and answer")
         answer = responses[0]
 
         # queries
@@ -310,18 +317,28 @@ def main() -> int:
 
         # tools
         answer_tool = None
-        for line in (row.get("context") or "").splitlines():
+        names = set()
+        for line in row["context"].splitlines():
             if not line.strip():
                 continue
             n_tool_slots += 1
-            key = hash((line, anonymous))
+            key = (line, anonymous)
             cached = tool_cache.get(key)
             if cached is None:
-                fn = json.loads(line).get("function", {})
-                cached = (fn.get("name"), fn.get("description", ""),
+                try:
+                    tool = json.loads(line)
+                    fn = tool["function"]
+                    if not _nonempty(fn["name"]):
+                        raise ValueError("empty tool name")
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise ValueError(f"{location}: malformed tool catalog: {exc}") from exc
+                cached = (fn["name"], fn.get("description", ""),
                           check_tool({"function": fn}, anonymous))
                 tool_cache[key] = cached
             tname, tdesc, res = cached
+            if tname in names:
+                raise ValueError(f"{location}: duplicate tool name {tname}")
+            names.add(tname)
             if tname == answer:
                 answer_tool = (tname, tdesc)
             for cat, info in res:
@@ -333,8 +350,7 @@ def main() -> int:
 
         # answer tool vs eval correct tools
         if answer_tool is None:
-            counts["answer_not_found_in_context"] += 1
-            continue
+            raise ValueError(f"{location}: answer {answer!r} not found in catalog")
         tname, desc = answer_tool
         real_name = row.get("original_label") or (None if anonymous else tname)
         reason = None
@@ -358,9 +374,6 @@ def main() -> int:
 
     print(f"\nscanned rows: {dict(n_rows)}; tool slots: {n_tool_slots}; "
           f"unique (tool, anonymous) checked: {len(tool_cache)}; {time.time() - t0:.0f}s")
-    if counts["answer_not_found_in_context"]:
-        print(f"WARNING: answer tool not found in context for "
-              f"{counts['answer_not_found_in_context']} rows")
     print("\nmax stemmed-token Jaccard of each tool slot vs any eval description:")
     for b in sorted(max_j_hist):
         print(f"  >= {b}: {max_j_hist[b]}")
@@ -377,7 +390,27 @@ def main() -> int:
     failed = sum(counts[c] for c in fail_cats)
     print("\nRESULT:", "FAIL - evaluation overlap found" if failed
           else "PASS - no FAIL-category overlaps (inspect REVIEW examples if non-zero)")
-    return 1 if failed else 0
+    return {
+        "scanned_rows": dict(n_rows),
+        "fail": {category: counts[category] for category in fail_cats},
+        "review": {category: counts[category] for category in review_cats},
+        "failed": failed,
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--eval-dir", type=Path, required=True)
+    ap.add_argument("--data-dir", type=Path, required=True)
+    ap.add_argument("--no-verify", action="store_true",
+                    help="skip SHA-256 check of eval files (synthetic local tests ONLY)")
+    args = ap.parse_args()
+    try:
+        report = verify_overlap(args.eval_dir, args.data_dir, verify=not args.no_verify)
+    except (ValueError, OSError) as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 1
+    return int(bool(report["failed"]))
 
 
 if __name__ == "__main__":

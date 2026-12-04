@@ -7,16 +7,13 @@
 #SBATCH --gpus-per-task=1
 #SBATCH --cpus-per-task=32
 #SBATCH --time=01:00:00
-#SBATCH --output=/pscratch/sd/a/agupt/doc-to-lora-tool-selection/tool_selection/results/robustness-%j.out
-#SBATCH --error=/pscratch/sd/a/agupt/doc-to-lora-tool-selection/tool_selection/results/robustness-%j.err
+#SBATCH --output=robustness-%j.out
+#SBATCH --error=robustness-%j.err
 
 set -euo pipefail
 
-ROOT=/pscratch/sd/a/agupt/doc-to-lora-tool-selection
-BASELINE_SCRIPT="$ROOT/tool_selection/scripts/perlmutter_baseline.slurm"
-
-cd "$ROOT"
+export TOOL_LORA_ROOT="${TOOL_LORA_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"
 
 unset EVAL_LIMIT CATALOG_ORDER_SEED
 export ROBUSTNESS_MODE=1
-bash "$BASELINE_SCRIPT"
+bash "$TOOL_LORA_ROOT/tool_selection/scripts/perlmutter_baseline.slurm"

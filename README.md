@@ -131,52 +131,34 @@ sbatch tool_selection/scripts/perlmutter_setup2.slurm
   tool_selection/results/setup_2_pretrained_gemma_demo_official/<run>/summary.json
 ```
 
-Run setup 3+ evaluation with batched inference (2–3× speedup):
-
-The batched evaluator groups queries by tool catalog and internalizes the adapter once
-per catalog instead of once per query. It outputs predictions in JSONL, a detailed CSV
-for manual analysis, and aggregated statistics.
+Run setup 3+ evaluation independently per record with `tool_selection.eval_adapter`.
+For sequential reuse and CSV exports, use the legacy `eval_adapter_batched` entry
+point below. It builds one adapter per identical full catalog within each file, with
+one request at a time. The manifests report how often a catalog was reused.
 
 **Interactive (quick check):**
 
 ```bash
 salloc -A m4999_g -C "gpu&hbm80g" -q shared_interactive -N 1 --gpus 1 -c 32 -t 00:30:00
-HF_HUB_OFFLINE=1 python -m tool_selection.eval_adapter_batched \
-  --checkpoint train_outputs/runs/<checkpoint>/pytorch_model.bin \
+HF_HUB_OFFLINE=1 .venv/bin/python -m tool_selection.eval_adapter_batched \
+  --checkpoint /path/to/pytorch_model.bin \
   --experiment-id setup_3_my_training \
-  --data-dir $PSCRATCH/tool-lora-data/eval \
-  --batch-size 4 \
-  --limit 20                          # optional: test on 20 examples per file
+  --data-dir "$PSCRATCH/tool-lora-data/eval" \
+  --limit 20
 ```
 
 **Batch job submission:**
 
-Create `eval_batched.sh` in the repo root:
-
 ```bash
-#!/bin/bash
-#SBATCH --account=m4999_g
-#SBATCH --constraint=gpu&hbm80g
-#SBATCH --qos=shared
-#SBATCH --ntasks=1
-#SBATCH --gpus-per-task=1
-#SBATCH --cpus-per-task=32
-#SBATCH --time=00:30:00
-#SBATCH --output=eval-batched-%j.out
-
-export HF_HOME=$PSCRATCH/huggingface
-export HF_HUB_OFFLINE=1
-
-cd $PSCRATCH/tool-lora
-source .venv/bin/activate
-python -m tool_selection.eval_adapter_batched \
-  --checkpoint train_outputs/runs/<checkpoint>/pytorch_model.bin \
-  --experiment-id setup_3_my_training \
-  --data-dir $PSCRATCH/tool-lora-data/eval \
-  --batch-size 4
+sbatch --export=ALL,CHECKPOINT=/path/to/pytorch_model.bin,EVAL_LIMIT=2 \
+  tool_selection/scripts/eval_batched.sh
 ```
 
-Then submit: `sbatch eval_batched.sh`
+Query-only is the evaluation default. For a prompt match with `tool_sel_v1`, use
+`--prompt-mode names_only --training-prompt-version adapter_names_only_v1` (or the
+equivalent `PROMPT_MODE` and `TRAINING_PROMPT_VERSION` Slurm exports). See the
+[Perlmutter verification checklist](tool_selection/AUDIT_VERIFICATION.md) before
+comparing corrected runs with older results.
 
 **Output files** (in `tool_selection/results/<experiment-id>/<timestamp>/`):
 

@@ -2,7 +2,7 @@
 
 Each output row is one training example in the format ``train.py`` reads:
   context    the tool catalog (hypernetwork input), rendered as in evaluation
-  prompts    [names-only prompt + user request]   (what the adapted model sees)
+  prompts    [query-only prompt + user request]   (what the adapted model sees)
   responses  [exact name of the correct tool]
 
 Pipeline:
@@ -31,6 +31,7 @@ import json
 import random
 import re
 import string
+import tempfile
 import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -53,6 +54,10 @@ STOPWORDS = frozenset(
 NEAR_DUP_JACCARD = 0.8
 MAX_CONTEXT_CHARS = 24_000  # ~6k tokens; keeps 24-tool catalogs within the encoder
 MAX_QUERY_CHARS = 2_000
+SOURCES = {
+    "nemotron": ("nvidia/Nemotron-Post-Training-Dataset-v1", None, "tool_calling"),
+    "toucan": ("Agent-Ark/Toucan-1.5M", "SFT", "train"),
+}
 
 
 @dataclass
@@ -239,7 +244,7 @@ class EvalOverlap:
         for tok in toks:
             for i in self._index.get(tok, ()):
                 shared[i] += 1
-        for i, inter in shared.items():
+        for i, inter in sorted(shared.items()):
             union = len(toks) + len(self._desc_tokens[i]) - inter
             if union and inter / union >= NEAR_DUP_JACCARD:
                 return {"rule": f"description_jaccard>={NEAR_DUP_JACCARD}",
@@ -279,7 +284,7 @@ class ToolPool:
         self.index: dict[str, list[int]] = defaultdict(list)
         for i, tool in enumerate(self.tools):
             fn = tool["function"]
-            for tok in _tokens(fn["name"]) | set(list(_tokens(fn.get("description", "")))[:20]):
+            for tok in _tokens(fn["name"]) | set(sorted(_tokens(fn.get("description", "")))[:20]):
                 self.index[tok].append(i)
         # very common tokens make useless "hard" neighbours
         cap = max(50, len(self.tools) // 100)
@@ -294,7 +299,7 @@ class ToolPool:
         for tok in _tokens(fn.get("description", "")):
             for i in self.index.get(tok, ()):
                 scores[i] += 1
-        ranked = [i for i, _ in scores.most_common(k * 4)]
+        ranked = sorted(scores, key=lambda i: (-scores[i], i))[:k * 4]
         rng.shuffle(ranked)
         return ranked
 
@@ -392,13 +397,30 @@ def audit(rows: Iterable[dict[str, Any]], overlap: EvalOverlap) -> dict[str, Any
 # ------------------------------------------------------------------------ main
 
 
-def _load_rows(source: str, limit: int | None) -> Iterable[dict[str, Any]]:
+def _source_revisions(sources: list[str], overrides: list[str]) -> dict[str, str]:
+    from huggingface_hub import HfApi
+
+    revisions = {}
+    for override in overrides:
+        source, _, revision = override.partition("=")
+        if source not in sources or source in revisions or not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
+            raise ValueError(f"expected one SOURCE=FULL_SHA per selected source: {override!r}")
+        revisions[source] = revision.lower()
+    api = HfApi()
+    for source in sources:
+        if source not in revisions:
+            sha = api.dataset_info(SOURCES[source][0]).sha
+            if not sha or not re.fullmatch(r"[0-9a-fA-F]{40}", sha):
+                raise ValueError(f"could not resolve a full revision for {source}")
+            revisions[source] = sha.lower()
+    return revisions
+
+
+def _load_rows(source: str, revision: str, limit: int | None) -> Iterable[dict[str, Any]]:
     from datasets import load_dataset
 
-    if source == "nemotron":
-        ds = load_dataset("nvidia/Nemotron-Post-Training-Dataset-v1", split="tool_calling")
-    else:
-        ds = load_dataset("Agent-Ark/Toucan-1.5M", "SFT", split="train")
+    dataset, config, split = SOURCES[source]
+    ds = load_dataset(dataset, config, split=split, revision=revision)
     if limit is not None:
         ds = ds.select(range(min(limit, len(ds))))
     return ds
@@ -420,8 +442,9 @@ def prepare(
     removed: dict[str, list[dict]] = defaultdict(list)
     extracted: list[Example] = []
     extractors = {"nemotron": extract_nemotron, "toucan": extract_toucan}
-    for source, rows in rows_by_source.items():
-        for row in rows:
+    sources = sorted(rows_by_source)
+    for source in sources:
+        for row in rows_by_source[source]:
             example, reason = extractors[source](row)
             if example is not None and overlap is not None:
                 if overlap.query_overlaps(example.query):
@@ -452,17 +475,24 @@ def prepare(
                 extracted.append(example)
 
     # Hold out a random slice of correct-answer tools; their examples never train.
-    label_names = sorted({e.label for e in extracted})
+    def identity(name: str) -> str:
+        return _norm_name(name) or unicodedata.normalize("NFKC", name).casefold()
+
+    label_names = sorted({identity(e.label) for e in extracted})
     rng.shuffle(label_names)
     held_out = set(label_names[: int(len(label_names) * val_fraction)])
 
-    train_examples = [e for e in extracted if e.label not in held_out]
+    train_examples = [e for e in extracted if identity(e.label) not in held_out]
+    for example in train_examples:
+        kept = [tool for tool in example.tools if identity(tool["function"]["name"]) not in held_out]
+        stats[example.source]["held_out_distractors_removed"] += len(example.tools) - len(kept)
+        example.tools = kept
     # Distractors come from the example's own dataset: Toucan names carry server
     # prefixes and Nemotron names do not, so mixing pools would let the model pick
     # the answer by naming style instead of by reading the catalog.
     pools = {
         source: ToolPool(e for e in train_examples if e.source == source)
-        for source in rows_by_source
+        for source in sources
     }
     train, val = [], []
     for example in extracted:
@@ -470,7 +500,7 @@ def prepare(
         stats["build"][reason] += 1
         if row is None:
             continue
-        (val if example.label in held_out else train).append(row)
+        (val if identity(example.label) in held_out else train).append(row)
 
     summary = {
         "adapter_prompt_version": ADAPTER_PROMPT_VERSION,
@@ -490,39 +520,73 @@ def prepare(
     return train, val, summary
 
 
+def publish_dataset(out_dir: Path, eval_dir: Path, train: list[dict], val: list[dict],
+                    summary: dict, overlap: EvalOverlap) -> None:
+    import pandas as pd
+
+    from tool_selection.verify_overlap_independent import verify_overlap
+
+    if out_dir.exists() or out_dir.is_symlink():
+        raise FileExistsError(f"refusing to overwrite {out_dir}")
+    if not train or not val:
+        raise ValueError("train and val must both contain examples")
+    summary["audit"] = {split: audit(rows, overlap) for split, rows in (("train", train), ("val", val))}
+    leaks = sum(result["leaks"] for result in summary["audit"].values())
+    if leaks:
+        raise ValueError(f"AUDIT FAILED: {leaks} evaluation overlaps remain in the output")
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f".{out_dir.name}-", dir=out_dir.parent) as pending:
+        stage = Path(pending) / out_dir.name
+        stage.mkdir()
+        for split, rows in (("train", train), ("val", val)):
+            pd.DataFrame(rows).to_parquet(stage / f"{split}.parquet", index=False)
+        summary["independent_audit"] = verify_overlap(eval_dir, stage)
+        if summary["independent_audit"]["failed"]:
+            raise ValueError("AUDIT FAILED: independent verifier found evaluation overlaps")
+        samples = summary.pop("removed_samples")
+        (stage / "removed_overlap_samples.json").write_text(
+            json.dumps(samples, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        (stage / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        if out_dir.exists() or out_dir.is_symlink():
+            raise FileExistsError(f"refusing to overwrite {out_dir}")
+        stage.rename(out_dir)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--eval-dir", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
-    parser.add_argument("--sources", nargs="+", default=["nemotron", "toucan"],
-                        choices=["nemotron", "toucan"])
+    parser.add_argument("--sources", nargs="+", default=list(SOURCES), choices=SOURCES)
+    parser.add_argument("--source-revision", action="append", default=[], metavar="SOURCE=FULL_SHA")
     parser.add_argument("--limit-per-source", type=int, default=None)
     parser.add_argument("--val-fraction", type=float, default=0.02)
     parser.add_argument("--seed", type=int, default=5470)
     args = parser.parse_args()
+    if not 0 < args.val_fraction < 1:
+        parser.error("--val-fraction must be between 0 and 1 (exclusive)")
+    if args.limit_per_source is not None and args.limit_per_source < 1:
+        parser.error("--limit-per-source must be positive")
+    if args.out_dir.exists() or args.out_dir.is_symlink():
+        parser.error(f"refusing to overwrite {args.out_dir}")
 
-    import pandas as pd
-
-    overlap = EvalOverlap.from_eval_dir(args.eval_dir)
-    rows = {source: _load_rows(source, args.limit_per_source) for source in args.sources}
-    train, val, summary = prepare(rows, overlap, args.seed, args.val_fraction)
-    summary["args"] = {k: str(v) for k, v in vars(args).items()}
-
-    removed_samples = summary.pop("removed_samples")
-    summary["audit"] = {"train": audit(train, overlap), "val": audit(val, overlap)}
-    leaks = summary["audit"]["train"]["leaks"] + summary["audit"]["val"]["leaks"]
-
-    args.out_dir.mkdir(parents=True, exist_ok=True)
-    (args.out_dir / "removed_overlap_samples.json").write_text(
-        json.dumps(removed_samples, indent=2, ensure_ascii=False) + "\n"
-    )
-    pd.DataFrame(train).to_parquet(args.out_dir / "train.parquet", index=False)
-    pd.DataFrame(val).to_parquet(args.out_dir / "val.parquet", index=False)
-    (args.out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    sources = sorted(set(args.sources))
+    try:
+        revisions = _source_revisions(sources, args.source_revision)
+        overlap = EvalOverlap.from_eval_dir(args.eval_dir)
+        rows = {source: _load_rows(source, revisions[source], args.limit_per_source) for source in sources}
+        train, val, summary = prepare(rows, overlap, args.seed, args.val_fraction)
+        summary["args"] = {key: str(value) if isinstance(value, Path) else value
+                           for key, value in vars(args).items()}
+        summary["sources"] = {
+            source: dict(zip(("dataset", "config", "split", "revision"), (*SOURCES[source], revisions[source])))
+            for source in sources
+        }
+        publish_dataset(args.out_dir, args.eval_dir, train, val, summary, overlap)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(str(exc)) from exc
     print(json.dumps(summary, indent=2))
-    if leaks:
-        raise SystemExit(f"AUDIT FAILED: {leaks} evaluation overlaps remain in the output")
-    print("AUDIT PASSED: no evaluation tools or queries in train/val")
+    print("AUDIT PASSED: published verified train/val splits")
 
 
 if __name__ == "__main__":

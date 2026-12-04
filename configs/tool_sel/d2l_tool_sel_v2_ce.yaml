@@ -1,0 +1,38 @@
+# Continued training of the released gemma_demo D2L hypernetwork on tool selection.
+# Gemma and the context encoder stay frozen; only the hypernetwork is updated.
+# Values marked (gemma_demo) match the released checkpoint's args.yaml.
+
+from_pretrained_checkpoint: trained_d2l/gemma_demo/checkpoint-80000/pytorch_model.bin
+
+# data: built by tool_selection/prepare_train_data.py into data/raw_datasets/
+# (bump the folder version whenever the data changes: tokenized data is cached by name)
+# tool_sel_v2 uses adapter_query_only_v1 and is published only after audit.
+train_ds_names:
+  - tool_sel_v2/train.parquet
+eval_strategy: "no"          # checkpoints are scored on the official set by eval_adapter.py
+
+# objective: cross-entropy on the correct tool name (gemma_demo used KL distillation)
+use_kl_loss: false
+use_per_ctx_average_loss: true   # (gemma_demo)
+gen_lora_l1_reg_coef: 0.1        # (gemma_demo)
+
+# optimisation
+learning_rate: 4.0e-5            # (gemma_demo)
+lr_scheduler_type: constant_with_warmup   # step-N checkpoints = N-step runs
+warmup_steps: 20
+max_steps: 1000
+gradient_accumulation_steps: 8   # (gemma_demo used 8 per GPU on 8 GPUs)
+weight_decay: 0.01               # (gemma_demo)
+seed: 5470
+
+# packing: one 24-tool catalog can exceed 4096 tokens, and the packer silently
+# skips items longer than max_packed_ctx_len, so allow 8192
+max_packed_inp_len: 4096         # (gemma_demo)
+max_packed_ctx_len: 8192
+max_qas_len: 2048                # (gemma_demo)
+max_qas_per_sample: 1            # (gemma_demo)
+
+# checkpoints for the accuracy-vs-steps curve (default keeps only the last 2)
+save_steps: 100
+save_total_limit: 1000
+logging_steps: 10

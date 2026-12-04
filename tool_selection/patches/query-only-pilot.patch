@@ -1,0 +1,229 @@
+diff --git a/tool_selection/query_only_pilot.py b/tool_selection/query_only_pilot.py
+--- a/tool_selection/query_only_pilot.py
++++ b/tool_selection/query_only_pilot.py
+@@ -15,6 +15,7 @@
+ import runpy
+ import subprocess
+ import sys
++from tempfile import TemporaryDirectory
+ import time
+ import traceback
+ 
+@@ -104,44 +105,67 @@
+     return source + "\nlogging_dir: qonly_pilot_v1\nnotes: Separate question-only input pilot; nine GPU-hour job ceiling.\n"
+ 
+ 
++def dataset_path() -> Path:
++    return ROOT / "data/raw_datasets" / VERSION
++
++
++def verify_prepared(destination: Path) -> dict:
++    canonical = destination / "summary.json"
++    manifest = json.loads((canonical if canonical.exists() else MANIFEST).read_text())
++    if manifest.get("dataset_version") != VERSION:
++        raise ValueError("Pilot manifest has the wrong dataset version")
++    if sha256(Path(manifest["config"])) != manifest["config_sha256"]:
++        raise ValueError("Pilot config changed after preparation")
++    for split in ("train", "val"):
++        details = manifest["splits"][split]
++        if details["rows"] <= 0 or sha256(destination / (split + ".parquet")) != details["output_sha256"]:
++            raise ValueError("Prepared data changed after verification: " + split)
++    return manifest
++
++
+ def prepare(source: Path) -> None:
+-    destination = ROOT / "data/raw_datasets" / VERSION
+-    if MANIFEST.exists():
+-        manifest = json.loads(MANIFEST.read_text())
+-        for split in ("train", "val"):
+-            if sha256(destination / (split + ".parquet")) != manifest["splits"][split]["output_sha256"]:
+-                raise ValueError("Prepared data changed; refusing to reuse this version")
++    destination = dataset_path()
++    if (destination / "summary.json").exists() or MANIFEST.exists():
++        verify_prepared(destination)
+         print("Prepared dataset already verified: " + str(destination))
+         return
+-    if destination.exists():
+-        raise ValueError("Destination exists without a completed manifest; refusing to overwrite: " + str(destination))
++    if destination.exists() or destination.is_symlink():
++        raise ValueError("Unfinished destination exists; move it aside before retrying: " + str(destination))
+     for split in ("train", "val"):
+         if not (source / (split + ".parquet")).is_file():
+             raise FileNotFoundError(source / (split + ".parquet"))
+-    destination.mkdir(parents=True)
++    destination.parent.mkdir(parents=True, exist_ok=True)
+     manifest = {"dataset_version": VERSION, "prompt_version": "adapter_query_only_v1",
+                 "source_directory": str(source.resolve()), "splits": {},
+                 "change": "Remove only the Available tools names-list prefix from prompts",
+                 "max_steps": MAX_STEPS, "budget_gpu_hours_maximum": 9,
+                 "training_deadline_hours": 7.5, "evaluation_reserve_hours": 1.25}
+-    for split in ("train", "val"):
+-        original = source / (split + ".parquet")
+-        output = destination / (split + ".parquet")
+-        original_hash = sha256(original)
+-        count = convert_parquet(original, output)
+-        if sha256(original) != original_hash:
+-            raise ValueError("Source changed during conversion")
+-        manifest["splits"][split] = {"rows": count, "source_sha256": original_hash,
+-                                      "output_sha256": sha256(output)}
+-        print("Prepared {}: {} rows".format(split, count), flush=True)
+-    config = ROOT / "tmp/query_only_pilot/config.yaml"
+-    config.parent.mkdir(parents=True, exist_ok=True)
+-    config.write_text(config_text((ROOT / "configs/tool_sel/d2l_tool_sel_ce.yaml").read_text()))
+-    manifest["config"] = str(config)
+-    manifest["config_sha256"] = sha256(config)
+-    manifest["git_commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+-    write_json(destination / "summary.json", manifest)
+-    write_json(MANIFEST, manifest)
++    with TemporaryDirectory(prefix=".qonly-", dir=destination.parent) as temporary:
++        stage = Path(temporary) / VERSION
++        stage.mkdir()
++        for split in ("train", "val"):
++            original = source / (split + ".parquet")
++            output = stage / (split + ".parquet")
++            original_hash = sha256(original)
++            count = convert_parquet(original, output)
++            if count <= 0:
++                raise ValueError("Pilot split has no rows: " + split)
++            if sha256(original) != original_hash:
++                raise ValueError("Source changed during conversion")
++            manifest["splits"][split] = {"rows": count, "source_sha256": original_hash,
++                                          "output_sha256": sha256(output)}
++            print("Prepared {}: {} rows".format(split, count), flush=True)
++        config = stage / "config.yaml"
++        config.write_text(config_text((ROOT / "configs/tool_sel/d2l_tool_sel_ce.yaml").read_text()))
++        manifest["config"] = str(destination / config.name)
++        manifest["config_sha256"] = sha256(config)
++        manifest["git_commit"] = subprocess.check_output(
++            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
++        ).strip()
++        write_json(stage / "summary.json", manifest)
++        if destination.exists() or destination.is_symlink():
++            raise FileExistsError("Refusing to overwrite: " + str(destination))
++        stage.rename(destination)
+     print("Data preparation complete. No GPU job has been submitted.")
+ 
+ 
+@@ -167,14 +191,8 @@
+ 
+ 
+ def train() -> None:
+-    manifest = json.loads(MANIFEST.read_text())
++    manifest = verify_prepared(dataset_path())
+     config = Path(manifest["config"])
+-    if sha256(config) != manifest["config_sha256"]:
+-        raise ValueError("Pilot config changed after preparation")
+-    for split in ("train", "val"):
+-        data = ROOT / "data/raw_datasets" / VERSION / (split + ".parquet")
+-        if sha256(data) != manifest["splits"][split]["output_sha256"]:
+-            raise ValueError("Prepared data changed after verification: " + split)
+     from transformers import TrainerCallback
+     import ctx_to_lora.trainer as trainers
+ 
+@@ -261,13 +279,17 @@
+     update_state(comparison_step=step, original_checkpoint=str(original), pilot_checkpoint=str(trained),
+                  original_checkpoint_epoch=original_training_state.get("epoch"),
+                  pilot_checkpoint_epoch=pilot_training_state.get("epoch"))
+-    for name, checkpoint in (("jimmy", original), ("query_only_pilot", trained)):
++    for name, checkpoint, training_prompt in (
++        ("jimmy", original, "adapter_names_only_v1"),
++        ("query_only_pilot", trained, "adapter_query_only_v1"),
++    ):
+         update_state(phase="evaluating_" + name)
+         print("PILOT_EVALUATION {} step={}".format(name, step), flush=True)
+         subprocess.run([sys.executable, "-m", "tool_selection.eval_adapter", "--checkpoint", str(checkpoint),
+                         "--experiment-id", name, "--tag", "step" + str(step),
+                         "--data-dir", os.environ["PSCRATCH"] + "/tool-lora-data/eval",
+-                        "--output-root", str(output), "--no-flash-attn"], cwd=ROOT, check=True)
++                        "--output-root", str(output), "--no-flash-attn",
++                        "--training-prompt-version", training_prompt], cwd=ROOT, check=True)
+     results = {}
+     for name in ("jimmy", "query_only_pilot"):
+         [summary_file] = list((output / name).glob("*/summary.json"))
+@@ -277,7 +299,9 @@
+             raise ValueError("Comparison did not cover all eight official files")
+         correct = sum(item["correct"] for item in files)
+         results[name] = {"correct": correct, "examples": 1600, "accuracy": correct / 1600,
+-                         "summary_file": str(summary_file)}
++                         "summary_file": str(summary_file),
++                         "training_prompt_version": summary["training_prompt_version"],
++                         "evaluation_prompt_version": summary["evaluation_prompt_version"]}
+         print("PILOT_RESULT {} step={} correct={}/1600 accuracy={:.2f}%".format(name, step, correct, correct / 16), flush=True)
+     update_state(phase="complete", results=results)
+     print("PILOT_COMPLETE total_GPU_hours={:.3f}".format(update_state()["gpu_hours_elapsed"]), flush=True)
+diff --git a/tool_selection/scripts/perlmutter_query_only_pilot.slurm b/tool_selection/scripts/perlmutter_query_only_pilot.slurm
+--- a/tool_selection/scripts/perlmutter_query_only_pilot.slurm
++++ b/tool_selection/scripts/perlmutter_query_only_pilot.slurm
+@@ -19,10 +19,12 @@
+ export WANDB_PROJECT=tool-lora-query-only-pilot
+ export PYTHONUNBUFFERED=1
+ 
+-test -r tmp/query_only_pilot/manifest.json
++test -r data/raw_datasets/tool_sel_query_only_pilot_v1/summary.json ||
++  test -r tmp/query_only_pilot/manifest.json
+ test -r trained_d2l/gemma_demo/checkpoint-80000/pytorch_model.bin
+ test -r /global/cfs/cdirs/m4999/farhan-data/checkpoints/checkpoint-500/pytorch_model.bin
+ # One training submission for this prepared experiment; a retry needs a new budget decision.
++mkdir -p tmp/query_only_pilot
+ mkdir tmp/query_only_pilot/gpu_job.lock
+ printf '%s\n' "$SLURM_JOB_ID" > tmp/query_only_pilot/gpu_job.lock/job_id
+ 
+diff --git a/tool_selection/tests/test_query_only_pilot.py b/tool_selection/tests/test_query_only_pilot.py
+--- a/tool_selection/tests/test_query_only_pilot.py
++++ b/tool_selection/tests/test_query_only_pilot.py
+@@ -83,11 +83,23 @@
+             config.write_text(template)
+             manifest = root / 'tmp/query_only_pilot/manifest.json'
+             with patch.object(pilot, 'ROOT', root), patch.object(pilot, 'MANIFEST', manifest), patch.object(pilot.subprocess, 'check_output', return_value='test-commit\n'):
++                destination = root / 'data/raw_datasets' / VERSION
++                original = (source / 'train.parquet').read_bytes()
++                pq.write_table(pa.Table.from_pylist([dict(example(), prompts=['invalid'])]),
++                               source / 'val.parquet')
++                with self.assertRaisesRegex(ValueError, 'names-only'):
++                    pilot.prepare(source)
++                self.assertFalse(destination.exists())
++                self.assertFalse(manifest.exists())
++                self.assertEqual((source / 'train.parquet').read_bytes(), original)
++                pq.write_table(pa.Table.from_pylist([example()]), source / 'val.parquet')
+                 pilot.prepare(source)
+-                self.assertEqual(json.loads(manifest.read_text())['splits']['train']['rows'], 1)
+-                self.assertTrue(pq.read_table(source / 'train.parquet').column('prompts').to_pylist()[0][0].startswith('Available tools:'))
++                report = json.loads((destination / 'summary.json').read_text())
++                self.assertEqual(report['splits']['train']['rows'], 1)
++                self.assertTrue((destination / 'config.yaml').is_file())
++                self.assertFalse(manifest.exists())
+                 pilot.prepare(source)
+-                (root / 'data/raw_datasets' / VERSION / 'train.parquet').write_bytes(b'changed')
++                (destination / 'train.parquet').write_bytes(b'changed')
+                 with self.assertRaises(ValueError):
+                     pilot.prepare(source)
+ 
+diff --git a/tool_selection/eval_adapter.py b/tool_selection/eval_adapter.py
+--- a/tool_selection/eval_adapter.py
++++ b/tool_selection/eval_adapter.py
+@@ -180,6 +180,7 @@
+     parser.add_argument("--limit", type=int, default=None, help="first N records per file")
+     parser.add_argument("--seed", type=int, default=5470)
+     parser.add_argument("--no-flash-attn", action="store_true")
++    parser.add_argument("--training-prompt-version")
+     parser.add_argument("--output-root", type=Path, default=Path("tool_selection/results"))
+     args = parser.parse_args()
+ 
+@@ -206,6 +207,8 @@
+         "checkpoint_tag": tag,
+         "base_model": runner.base_model_name,
+         "prompt_version": ADAPTER_PROMPT_VERSION,
++        "evaluation_prompt_version": ADAPTER_PROMPT_VERSION,
++        "training_prompt_version": args.training_prompt_version,
+         "selection_mode": "candidate_constrained",
+         "args": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
+         "command": " ".join(sys.argv),
+@@ -243,6 +246,8 @@
+         "experiment_id": args.experiment_id,
+         "checkpoint_tag": tag,
+         "prompt_version": ADAPTER_PROMPT_VERSION,
++        "evaluation_prompt_version": ADAPTER_PROMPT_VERSION,
++        "training_prompt_version": args.training_prompt_version,
+         "selection_mode": "candidate_constrained",
+         "model": runner.base_model_name,
+         "gpu": manifest["gpu"],
