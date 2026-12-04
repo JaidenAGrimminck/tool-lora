@@ -88,6 +88,37 @@ class PlanChecks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'hash changed'):
                 work.check_files(records,content=True)
 
+    def test_loaded_format_fingerprint_can_differ_without_changing_disk_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)
+            (path/'state.json').write_text(json.dumps({'_fingerprint':'saved-on-disk'}))
+            class Loaded:
+                _fingerprint='after-format-restoration'
+                def __len__(self):return 60284
+            record=work.inspect_cache(path,lambda _:Loaded(),60284)
+            self.assertEqual(record['saved_fingerprint'],'saved-on-disk')
+            self.assertEqual(record['fingerprint'],'after-format-restoration')
+            self.assertEqual(record['rows'],60284)
+            with self.assertRaisesRegex(ValueError,'expected 24081, loaded 60284'):
+                work.inspect_cache(path,lambda _:Loaded(),24081)
+
+    def test_real_saved_dataset_roundtrip_format_fingerprint(self):
+        try:
+            import datasets
+        except ImportError:
+            self.skipTest('HF Datasets unavailable locally; exercised in remote CPU preflight')
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'cache'
+            dataset=datasets.Dataset.from_dict({'input_ids':[[1,2],[3]],'labels':[[1,2],[3]]})
+            dataset.set_format(type='numpy')
+            dataset.save_to_disk(str(path))
+            saved=work.read(path/'state.json')
+            record=work.inspect_cache(path,datasets.load_from_disk,2)
+            self.assertEqual(record['saved_fingerprint'],saved['_fingerprint'])
+            self.assertEqual(record['fingerprint'],datasets.load_from_disk(str(path))._fingerprint)
+            self.assertEqual(record['rows'],2)
+            self.assertEqual(datasets.load_from_disk(str(path))['input_ids'][0].tolist(),[1,2])
+
     def test_lr_override_reaches_wrapped_scheduler_and_retains_moments(self):
         optimizer=SimpleNamespace(param_groups=[{'lr':4e-5}],state={'moment':'preserved'})
         inner=SimpleNamespace(base_lrs=[4e-5],_last_lr=[4e-5])
@@ -174,8 +205,9 @@ class PlanChecks(unittest.TestCase):
             fake_datasets=SimpleNamespace()
             class CachedDataset:
                 def __init__(self,directory):
-                    self._fingerprint=Path(directory).name
-                    self.length=24081 if self._fingerprint.startswith('packed_') else 60284
+                    name=Path(directory).name
+                    self._fingerprint='restored-format:'+name
+                    self.length=24081 if name.startswith('packed_') else 60284
                 def __len__(self):return self.length
             fake_datasets.load_from_disk=CachedDataset
             with patch.multiple(work,ROOT=new,OLD=old,PLAN=new/'tmp/validation_continuation',
@@ -189,6 +221,7 @@ class PlanChecks(unittest.TestCase):
                 self.assertFalse(plan['official_inputs_accessed'])
                 self.assertTrue(plan['original128_all_in_selection'])
                 self.assertEqual(plan['maximum_gpu_seconds'],28800)
+                self.assertNotEqual(plan['caches']['tokenized']['saved_fingerprint'],plan['caches']['tokenized']['fingerprint'])
                 work.check_files(plan['source_files'],content=True)
                 work.check_files(plan['snapshots'],content=True)
                 self.assertEqual(work.prepare(),plan)

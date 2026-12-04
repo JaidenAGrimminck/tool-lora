@@ -15,6 +15,10 @@ to1500. This does not establish a plateau or overfitting.
 1. CPU preflight hashes both complete additional1000/additional1500 single-call
    checkpoints and the exact prior tokenized and packed Arrow caches. It verifies
    the unchanged60284/1354 parquets. The pinned original environment is reused.
+   Saved disk fingerprints and post-load fingerprints are recorded separately:
+   HF restores formatting during loading, which can change its metadata fingerprint.
+   Exact Arrow/state file hashes protect disk identity; runtime fingerprints and
+   row counts must match the CPU-verified loaded datasets.
 2. Expand the original128 development examples to a deterministic, balanced512
    selection set:64 per catalog-size/name group. All original128 stay in selection.
    The remaining842 validation examples are reserved for confirmation. Neither

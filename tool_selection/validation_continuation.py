@@ -135,6 +135,28 @@ def check_files(records, content=False):
             raise ValueError('Planned file hash changed: ' + path)
 
 
+def inspect_cache(directory, loader, expected_length):
+    """Keep disk identity separate from HF's post-load formatting fingerprint.
+
+    load_from_disk restores with_format(), which may update _fingerprint without
+    changing Arrow data/order. Exact source files are SHA-pinned independently;
+    runtime resume must match the fingerprint observed by this same loader.
+    """
+    directory = Path(directory).resolve()
+    saved = read(directory / 'state.json')
+    loaded = loader(str(directory))
+    actual_length = len(loaded)
+    if actual_length != expected_length:
+        raise ValueError('Preserved cache row-count mismatch at {}: expected {}, loaded {}; saved fingerprint={}, loaded fingerprint={}'.format(
+            directory, expected_length, actual_length, saved.get('_fingerprint'),getattr(loaded,'_fingerprint',None)))
+    saved_fingerprint = saved.get('_fingerprint')
+    loaded_fingerprint = getattr(loaded,'_fingerprint',None)
+    if not isinstance(saved_fingerprint,str) or not saved_fingerprint or not isinstance(loaded_fingerprint,str) or not loaded_fingerprint:
+        raise ValueError('Missing preserved cache fingerprint metadata: ' + str(directory))
+    return {'directory':str(directory),'saved_fingerprint':saved_fingerprint,
+            'fingerprint':loaded_fingerprint,'rows':actual_length}
+
+
 def set_learning_rate(optimizer, scheduler, rate):
     if rate <= 0 or not math.isfinite(rate):
         raise ValueError('Learning rate must be finite and positive')
@@ -222,12 +244,10 @@ def prepare():
         paths += [directory / entry['filename'] for entry in state['_data_files']]
         for path in paths:
             pin(path)
-        caches[label] = {'directory': str(directory), 'fingerprint': state['_fingerprint']}
-        loaded = datasets.load_from_disk(str(directory))
         expected_length = EXPECTED_PACKED_LENGTH if label=='packed' else 60284
-        if len(loaded)!=expected_length or loaded._fingerprint!=state['_fingerprint']:
-            raise ValueError('Preserved cache length/fingerprint mismatch: '+label)
-        del loaded
+        caches[label] = inspect_cache(directory,datasets.load_from_disk,expected_length)
+        print('Verified {} cache: {} rows; disk fingerprint={}, loaded fingerprint={}.'.format(
+            label,caches[label]['rows'],caches[label]['saved_fingerprint'],caches[label]['fingerprint']),flush=True)
     rows = pq.read_table(raw / 'val.parquet').to_pylist()
     original = read(OLD / 'tmp/single_call_accuracy_v2/validation_rows.json')
     selection, confirmation = validation_split(rows, original)
