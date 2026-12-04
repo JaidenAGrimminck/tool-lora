@@ -7,7 +7,7 @@
 #SBATCH --ntasks=1
 #SBATCH --gpus-per-task=1
 #SBATCH --cpus-per-task=32
-#SBATCH --time=04:00:00
+#SBATCH --time=08:00:00
 #SBATCH --no-requeue
 #SBATCH --output=validation-continuation-%j.out
 set -euo pipefail

@@ -1,6 +1,6 @@
 # Validation-only continuation
 
-This separate experiment is authorized for **one A10080GB and four GPU-hours total**,
+This separate experiment is authorized for **one A10080GB and eight GPU-hours total**,
 including all validation, training, initialization and the optional decoding pilot.
 No official evaluation inputs or detailed official predictions are opened. Original
 datasets, models, caches and the prior worktree are read-only inputs.
@@ -34,13 +34,13 @@ to1500. This does not establish a plateau or overfitting.
    the prior1500 checkpoint supplies a same-horizon constant4e-5 comparison. If
    resuming1500, no matched2000 high-rate control exists; do not claim an isolated
    causal learning-rate benefit.
-7. If at least55 minutes remain, compare the new continuation and its old reference
+7. If at least100 minutes remain, compare the new continuation and its old reference
    on the842 confirmation examples. Prefer the same-horizon old1500 reference when
    resuming1000 and reaching1500; otherwise use the resume checkpoint and label
    the comparison as joint additional-training/LR adaptation. Selection remains
    fixed by the512 development examples. No per-example confirmation error mining
    or further tuning is part of this job.
-8. If at least15 minutes remain, run a64-example selection-only decoding pilot
+8. If at least32 minutes remain, run a64-example selection-only decoding pilot
    using full candidate-name plus end-of-turn log probability, without length
    normalization. Compare with already-recorded greedy predictions on identical
    examples. This exploratory decoder never changes checkpoint selection or any
@@ -79,7 +79,7 @@ bash ~/Desktop/tool-lora-audit/accuracy-investigation/start-validation-continuat
 ```
 
 It creates a separate Perlmutter worktree, runs CPU checks/preparation, tests the
-Slurm allocation without allocating GPUs, then submits one four-hour job and
+Slurm allocation without allocating GPUs, then submits one eight-hour job and
 downloads its receipt. The printed actual job ID differs from the dry-run ID.
 
 On Perlmutter:

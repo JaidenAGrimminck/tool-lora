@@ -1,4 +1,4 @@
-"""Four-hour, validation-only continuation; never opens official test inputs."""
+"""Eight-hour, validation-only continuation; never opens official test inputs."""
 from __future__ import annotations
 
 import argparse
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 OLD = ROOT.parent / 'tool-lora-single-call-accuracy'
 PLAN = ROOT / 'tmp/validation_continuation'
-MAX_SECONDS = 4 * 3600
+MAX_SECONDS = 8 * 3600
 SAFETY_SECONDS = 10 * 60
 ADDITIONAL_STEPS = 500
 LOWER_LR = 1e-5
@@ -65,7 +65,7 @@ def status(**values):
     current.update(values)
     current.setdefault('started_at_unix', float(os.environ['CONTINUATION_STARTED_AT']))
     current['updated_at_unix'] = time.time()
-    current['gpu_hours_maximum'] = 4
+    current['gpu_hours_maximum'] = 8
     current['gpu_hours_elapsed'] = (time.time() - current['started_at_unix']) / 3600
     write(path, current)
     return current
@@ -163,6 +163,8 @@ def prepare():
         raise ValueError('Submission already attempted; inspect its receipt before any retry')
     if (PLAN / 'plan.json').exists():
         plan = read(PLAN / 'plan.json')
+        if plan['maximum_gpu_seconds'] != MAX_SECONDS or plan['git_commit'] != git_commit():
+            raise ValueError('Existing preparation has a different budget/source version; no job submitted. Preserve it and prepare a fresh plan before retrying.')
         check_files(plan['source_files'], content=True)
         check_files(plan['snapshots'], content=True)
         return plan
@@ -267,21 +269,21 @@ def submit():
     verify_code(plan)
     script = ROOT / 'tool_selection/scripts/perlmutter_validation_continuation.slurm'
     flags = ['--nodes=1','--ntasks=1','--gpus=1','--gpus-per-task=1','--cpus-per-task=32',
-             '--time=04:00:00','--no-requeue',str(script)]
+             '--time=08:00:00','--no-requeue',str(script)]
     trial = subprocess.run(['sbatch','--test-only'] + flags, cwd=ROOT, text=True, capture_output=True)
     write(PLAN / 'scheduler_preflight.json', {'returncode':trial.returncode,'stdout':trial.stdout,'stderr':trial.stderr})
     if trial.returncode:
         raise RuntimeError('Slurm preflight failed: ' + trial.stderr)
     with (PLAN / 'submission.json').open('x') as handle:
-        json.dump({'phase':'submitting','maximum_gpu_hours':4,'git_commit':plan['git_commit']},handle)
+        json.dump({'phase':'submitting','maximum_gpu_hours':8,'git_commit':plan['git_commit']},handle)
     response = subprocess.check_output(['sbatch','--parsable'] + flags, cwd=ROOT, text=True).strip()
     job = response.split(';')[0]
     if not job.isdigit():
         raise RuntimeError('Unexpected submission response; inspect receipt and scheduler before retry')
-    write(PLAN / 'submission.json', {'phase':'submitted','job_id':job,'maximum_gpu_hours':4,
+    write(PLAN / 'submission.json', {'phase':'submitted','job_id':job,'maximum_gpu_hours':8,
                                     'git_commit':plan['git_commit'],'submitted_at_unix':time.time()})
     print('Validation-continuation job ID: ' + job, flush=True)
-    print('One A10080GB; FOUR GPU-hours total cap. Official test inputs are not accessed.',flush=True)
+    print('One A10080GB; EIGHT GPU-hours total cap. Official test inputs are not accessed.',flush=True)
 
 
 @dataclass(frozen=True)
@@ -507,16 +509,16 @@ def run():
         status(phase='validation_existing_'+name)
         output=out/'selection'/ (name+'.json')
         child(['evaluate','--checkpoint',checkpoint,'--snapshot',str(PLAN/'selection.json'),'--output',str(output)],
-              min(end-100*60,time.time()+35*60))
+              min(end-180*60,time.time()+60*60))
         scores[name]=read(output)['accuracy']
         status(existing_validation_scores=scores)
     resumable=best_score({name:score for name,score in scores.items() if name!='parent'})
     resume=plan['candidates'][resumable]
     status(phase='lower_lr_training',resumed_from_additional_step=resume['step'])
-    if end-time.time()<100*60:
+    if end-time.time()<180*60:
         status(phase='stopped_before_training',reason='Insufficient reserved time; validation outputs preserved',finished_at_unix=time.time())
         return
-    deadline=min(end-45*60,time.time()+85*60)
+    deadline=min(end-120*60,time.time()+120*60)
     child(['train','--resume',resume['directory'],'--deadline',str(deadline-30)],deadline)
     training=read(out/'training_status.json')
     step=training['step']
@@ -526,7 +528,7 @@ def run():
     status(phase='validation_new_checkpoint')
     output=out/'selection/continued.json'
     child(['evaluate','--checkpoint',str(fresh),'--snapshot',str(PLAN/'selection.json'),'--output',str(output)],
-          min(end,time.time()+35*60))
+          min(end,time.time()+60*60))
     scores['continued']=read(output)['accuracy']
     winner=best_score(scores)
     selected=fresh if winner=='continued' else Path(checkpoints[winner])
@@ -542,7 +544,7 @@ def run():
     # Predeclared confirmation compares new continuation with its old reference.
     # Prefer same-horizon old1500 when the lower-rate branch resumes old1000.
     # Both complete or results remain explicitly partial; never tune on confirmation errors.
-    if end-time.time()>=55*60:
+    if end-time.time()>=100*60:
         reference=checkpoints['1500'] if report['matched_old_constant_lr_control_available'] else checkpoints[resumable]
         report['confirmation_reference_checkpoint']=reference
         report['confirmation_candidate_checkpoint']=str(fresh)
@@ -551,7 +553,7 @@ def run():
             output=out/'confirmation'/(name+'.json')
             try:
                 child(['evaluate','--checkpoint',checkpoint,'--snapshot',str(PLAN/'confirmation.json'),'--output',str(output)],
-                      min(end,time.time()+27*60))
+                      min(end,time.time()+45*60))
             except RuntimeError as exc:
                 report['confirmation_status']='partial_or_failed_optional_phase'
                 report['confirmation_reason']=str(exc)
@@ -563,7 +565,7 @@ def run():
             report['confirmation_status']='complete'
     else:
         report['confirmation_status']='not_run_budget'
-    if end-time.time()>=15*60:
+    if end-time.time()>=32*60:
         status(phase='decoder_validation_pilot')
         rows=read(PLAN/'selection.json')
         pilot=[rows[group*64+i] for group in range(8) for i in range(8)]
@@ -572,7 +574,7 @@ def run():
         output=out/'decoder_full_name.json'
         try:
             child(['evaluate','--checkpoint',str(selected),'--snapshot',str(snapshot),'--output',str(output),'--decoder'],
-                  min(end,time.time()+13*60))
+                  min(end,time.time()+30*60))
         except RuntimeError as exc:
             report['decoder_pilot']={'phase':'failed_optional_phase','reason':str(exc)}
         else:
@@ -596,7 +598,7 @@ def monitor(job):
         return
     state=read(path)
     used=(state.get('finished_at_unix',time.time())-state['started_at_unix'])/3600
-    print('Job {} | {} | {:.2f}/4 GPU-hours'.format(job,state['phase'],used))
+    print('Job {} | {} | {:.2f}/8 GPU-hours'.format(job,state['phase'],used))
     for key in ('validation_progress','new_updates','target_new_updates','eta_seconds','existing_validation_scores',
                 'selection_scores','selected_model','results','reason'):
         if key in state:

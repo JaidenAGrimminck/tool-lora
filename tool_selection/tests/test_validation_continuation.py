@@ -115,13 +115,13 @@ class PlanChecks(unittest.TestCase):
         self.assertEqual(record.query,'What is the temperature?')
         self.assertEqual(record.tool_names,['weather'])
 
-    def test_one_gpu_four_hour_job_without_memory_overrequest_or_requeue(self):
+    def test_one_gpu_eight_hour_job_without_memory_overrequest_or_requeue(self):
         text=(work.ROOT/'tool_selection/scripts/perlmutter_validation_continuation.slurm').read_text()
         self.assertIn('#SBATCH --gpus-per-task=1',text)
-        self.assertIn('#SBATCH --time=04:00:00',text)
+        self.assertIn('#SBATCH --time=08:00:00',text)
         self.assertIn('#SBATCH --no-requeue',text)
         self.assertNotIn('--mem=',text)
-        self.assertEqual(work.MAX_SECONDS,14400)
+        self.assertEqual(work.MAX_SECONDS,28800)
 
     def test_cpu_preparation_pins_full_states_cache_and_fixed_validation(self):
         try:
@@ -188,10 +188,15 @@ class PlanChecks(unittest.TestCase):
                 self.assertEqual(plan['validation_confirmation'],842)
                 self.assertFalse(plan['official_inputs_accessed'])
                 self.assertTrue(plan['original128_all_in_selection'])
-                self.assertEqual(plan['maximum_gpu_seconds'],14400)
+                self.assertEqual(plan['maximum_gpu_seconds'],28800)
                 work.check_files(plan['source_files'],content=True)
                 work.check_files(plan['snapshots'],content=True)
                 self.assertEqual(work.prepare(),plan)
+                old_budget=dict(plan,maximum_gpu_seconds=14400)
+                work.write(work.PLAN/'plan.json',old_budget)
+                with self.assertRaisesRegex(ValueError,'budget/source'):
+                    work.prepare()
+                work.write(work.PLAN/'plan.json',plan)
                 (raw/'train.parquet').write_bytes(b'changed')
                 with self.assertRaises(ValueError):
                     work.prepare()
