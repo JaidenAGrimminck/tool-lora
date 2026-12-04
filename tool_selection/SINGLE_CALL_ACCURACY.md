@@ -2,7 +2,7 @@
 
 This is a separate accuracy experiment on `farhan/single-call-accuracy`. Original
 `tool_sel_v1`, the previous query-only pilot, and Jimmy's checkpoints are read-only
-inputs. The user authorized a maximum of **six new GPU-hours**, including the
+inputs. The user authorized a maximum of **eight new GPU-hours**, including the
 diagnostic, further training, and evaluation. CPU preparation submits no GPU job.
 
 ## What the preparation verifies
@@ -77,7 +77,7 @@ Use one A100 80 GB, shared-node QoS, 32 CPUs and queue-default host RAM. Keep
 preprocessing serial with batches of 256 and Arrow writers of 128, plus zero
 data-loader workers, as in the successful prior pilot. Do not request the rejected
 96 GB host-RAM allocation. Use the sequential evaluator, not the known-buggy
-batched evaluator. Reserve evaluation time within the six-hour allocation and
+batched evaluator. Reserve evaluation time within the eight-hour allocation and
 do not automatically retry failed GPU jobs outside the remaining total budget.
 
 No GPU job has been submitted by this preparation module.

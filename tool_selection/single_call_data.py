@@ -362,7 +362,7 @@ def prepare(args):
         'filters': stats, 'source_call_count_histogram': call_histograms, 'retained_strata': strata,
         'datasets': dataset_info, 'seed': args.seed, 'prompt_version': 'adapter_query_only_v1',
         'starting_checkpoint': str(START_CHECKPOINT), 'starting_additional_training_step': 3500,
-        'new_experiment_gpu_hours_maximum': 6,
+        'new_experiment_gpu_hours_maximum': 8,
         'diagnostic_examples': diagnostic_count,
         'missing_standard_size_name_strata': missing_strata,
         'ready_for_sample_review': (stats['train'].get('kept', 0) >= 64 and stats['val'].get('kept', 0) >= 32
