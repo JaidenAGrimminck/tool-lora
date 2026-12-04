@@ -60,7 +60,7 @@ All source IDs must match: do not relax the verification just to get a dataset.
 With `--archive-stdout`, progress is redirected to stderr and stdout contains a
 small tar.gz review archive. It omits complete datasets and model weights.
 
-## Planned training after retention and sample review
+## Training after retention and sample review
 
 Both arms will independently start from the **user's existing 3,500-step
 question-only hypernetwork**, with fresh optimizer state:
@@ -80,4 +80,61 @@ data-loader workers, as in the successful prior pilot. Do not request the reject
 batched evaluator. Reserve evaluation time within the eight-hour allocation and
 do not automatically retry failed GPU jobs outside the remaining total budget.
 
-No GPU job has been submitted by this preparation module.
+The first source-verified preparation retained 63,607 training / 1,409 validation
+rows. Subsequent sample review found some polite sequential workflows and generic
+thinking-tool positives. `single_call_refine.py` creates separate **v2** datasets
+from the verified files, without rescanning raw conversations or changing v1.
+It broadens explicit-workflow screening, removes specifically generic thinking
+positives, and down-samples the existing random control to the new strata counts.
+It preserves multiple-detail requests and multilingual definitions. Thirty-two
+diagnostic cases are recorded by source ID and exact text hashes after review by
+the primary and independent agents. These are fitting cases, not a benchmark.
+
+Run the bounded experiment from the separate Perlmutter worktree:
+
+```bash
+.venv/bin/python -m unittest tool_selection.tests.test_single_call_data tool_selection.tests.test_single_call_train
+.venv/bin/python -m tool_selection.single_call_train submit
+```
+
+Submission performs CPU refinement and integrity checks, then runs Slurm's
+`--test-only` policy check. A saved submission lock prevents duplicate jobs and
+automatic retries. It verifies frozen evaluation data and the preserved model's
+SHA-256 before requesting a GPU. The job requests exactly one A100 80 GB for at
+most eight hours. Queue time uses no GPU allocation.
+
+The GPU job performs:
+
+1. A 32-example diagnostic on the parent, including no-adapter and rotated-alias
+   controls. Rotated accuracy is scored against the remapped catalog labels.
+   Candidate token IDs are recorded for name-bias analysis.
+2. At most 100 fitting steps on the reviewed diagnostic. Its weights are discarded
+   from the two main arms. If same-example exact-selection accuracy is below 75%,
+   the run stops for inspection. This threshold is an operational check, not a
+   claim that low accuracy proves a software bug.
+3. Up to 1,500 additional steps per arm, with fresh optimizer states and checkpoints
+   every 250 steps. Dynamic phase limits reserve 90 minutes for validation/final
+   evaluation and 15 minutes of safety. Actual contexts and token exposure are
+   counted, since equal steps do not guarantee equal exposure.
+4. A fixed balanced 128-example validation sample. Up to three matching checkpoints
+   are compared; fewer are checked if the reserve gets tight. The validation winner
+   may be either arm or the unchanged parent; ties prefer the parent/earlier step.
+5. A matched-step comparison of both new arms on all eight official files using
+   the sequential evaluator. If the parent wins validation, the best evaluated new
+   pair is still reported as a diagnostic comparison, not a replacement model.
+
+Monitor from the Perlmutter worktree:
+
+```bash
+.venv/bin/python -m tool_selection.single_call_train monitor JOB_ID
+squeue -j JOB_ID
+tail -n 25 singlecall-accuracy-JOB_ID.out
+```
+
+Results and status are stored separately under `accuracy_outputs/job-JOB_ID/`.
+Model checkpoints are under new `train_outputs/runs/` directories; the shared
+3,500-step parent is never overwritten. The exact planned Git commit and script
+are checked before each phase: do not update this worktree while the job is queued
+or running. A phase exceeding its deadline stops the job with partial artifacts;
+it never automatically requests additional GPU time. Slurm accounting gives the
+final exact allocation time; the monitor is a wall-clock estimate.

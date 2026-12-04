@@ -1,0 +1,234 @@
+{
+  "source_diagnostic_samples_sha256": "04590dea8e0f949a1709336f989bd53aaad43aba39170fba380dc40abd77da52",
+  "reviewers": [
+    "primary agent",
+    "independent next_action_review agent"
+  ],
+  "purpose": "Fitting sanity check, not held-out evaluation; selected for plausible one-tool query/target consistency.",
+  "examples": [
+    {
+      "source": "nemotron",
+      "uid": "b824234e-3213-41ad-a79f-f6c7094f1055",
+      "response": "search",
+      "context_sha256": "2bbc7e7428d15075d079b7ccb4de842f4ede19c3cdac3d9f7c47037e79fdda5f",
+      "prompt_sha256": "1ab0dc016aed3fc4fe7a9491534c25786fe7e680f29b5604e0a8ee3796af5e46"
+    },
+    {
+      "source": "toucan",
+      "uid": "371a7db1-43b1-5a87-9a17-1b39df1e9b37",
+      "response": "tool_k",
+      "context_sha256": "f13e98ebbcf6ee345b0ed14ea879cfa36060dd08349e4f2ce6de964c4d445db7",
+      "prompt_sha256": "165b74bce6b93699b56b90e7054442fe333982cf90e9a3c00eb21e700d5690ae"
+    },
+    {
+      "source": "nemotron",
+      "uid": "271a2a9f-0bd5-4010-9122-5c9d2b3b5eb4",
+      "response": "get_basic_details_dp",
+      "context_sha256": "3bc1d29ea6bf0198826ad79dd5c61a6eba89c4feef3dfc5e21a2bc0ed8b0c2b5",
+      "prompt_sha256": "ed133a45306e6d4b7b10caec7e7552abee42dd88535fac07407664c76bd5b4c2"
+    },
+    {
+      "source": "nemotron",
+      "uid": "f980336f-a845-4741-94eb-d4ea0636b3dc",
+      "response": "get_property_details_by_address",
+      "context_sha256": "7a8fb79e535595a2c2d91809c2ec4b3709fe3199942584134c6bf64fa7a29bf0",
+      "prompt_sha256": "36f2914f8dce0cbce16974a0bdf41d9339a22851ec0b0dc621893740e1821c86"
+    },
+    {
+      "source": "toucan",
+      "uid": "b7d393d2-073e-5e2a-b980-e32995a5318f",
+      "response": "tool_b",
+      "context_sha256": "687465c0d15e0ce625aac0aff47c1605306d8ddd35e31f35ed371a572c505847",
+      "prompt_sha256": "f090a78704fda849927f25f139d1d700e3450f64e7af176a460062cc49c7c7b0"
+    },
+    {
+      "source": "toucan",
+      "uid": "75ae3124-3328-58c3-901b-6a922c37e5f2",
+      "response": "okx-server-get_candlesticks",
+      "context_sha256": "c9345f133644a5920db6996e2d5264a3c840bfef34e61cd3b8d86b0d40387369",
+      "prompt_sha256": "f5ad368af43350b3c8f2e2c0f3e940aefba8807c5d0aac2a69fa9758290d23ce"
+    },
+    {
+      "source": "toucan",
+      "uid": "15889f94-cc32-5faf-b35d-84a58e320fcc",
+      "response": "tool_f",
+      "context_sha256": "86b3f02ea660811bf31a19024974677555927e82208b399846c4f4d2940768e5",
+      "prompt_sha256": "4d5561f4165598aa693e75a36cff9ba7ecffa72cbba2be293c49496d35815092"
+    },
+    {
+      "source": "toucan",
+      "uid": "d19d2532-c747-58d2-8437-8a5a52e33f39",
+      "response": "mcp-server-test-get_alerts",
+      "context_sha256": "ac228f4f1478e183de8e7907421b1f6f5466f17e5242253caa83bc565ee6962b",
+      "prompt_sha256": "98542cca21fe319f3165b8df8df78829cda6ceba55f623774b0756c57ddf49e2"
+    },
+    {
+      "source": "toucan",
+      "uid": "60d59d26-d455-55a8-a4ae-d6d809c1666e",
+      "response": "tool_c",
+      "context_sha256": "69e8140790177a90bbe4070049efe65f6d4426fc6da55361031106624209d30a",
+      "prompt_sha256": "9031ba17befc56b5ac40903dc43e7475132f6bc8f2f0b3dc9c56d344a15b233a"
+    },
+    {
+      "source": "toucan",
+      "uid": "317b0495-29a5-518d-9e11-5ad449f0cee0",
+      "response": "tool_l",
+      "context_sha256": "0358edf2d7c5bfe99d7e6324c105f8f89f0e9017d385218e001a48b0f3c31c83",
+      "prompt_sha256": "91d37856e20b44c690662fb18779c01fd875b536410778f9a3c84f4e3de630f3"
+    },
+    {
+      "source": "toucan",
+      "uid": "d11d999c-3d4b-5ad5-82e0-3deccf2937f8",
+      "response": "tool_h",
+      "context_sha256": "2560811fbe3417c4ad87cc299e7c90aa89382bf07cd6a983bdbf951a691a6b82",
+      "prompt_sha256": "392b631762e3a80d7fc6f853a5f6223f70383725b207ecaef3ed1a212689baef"
+    },
+    {
+      "source": "nemotron",
+      "uid": "370030e3-9a2d-430d-8fc2-d562185b6bdb",
+      "response": "drivers",
+      "context_sha256": "ed8bd368ccf3132d585d88ad74f084e39f33658036c9f5562fd0fc156fd2a360",
+      "prompt_sha256": "e288d9ad930499e9886ba1b38bf4546d41134e174b04a48fa76c4ab45daaf418"
+    },
+    {
+      "source": "nemotron",
+      "uid": "56a694b2-3e0e-4066-9625-d8a2b6806988",
+      "response": "get_basic_details_dp",
+      "context_sha256": "bdf2688d861f6680d041e8d49250e7bb142d53d2e6640992d523af41e53a47f0",
+      "prompt_sha256": "94d224dad9564d4bb5d7f423f549428007fda95f9a9f7934d8ecc2077776290d"
+    },
+    {
+      "source": "toucan",
+      "uid": "75e1d0f4-0cce-59c7-aff3-ba6468a42ea7",
+      "response": "tool_a",
+      "context_sha256": "c334351be23680e36a273d2ee89ab837f9f751c72356c2e5ad300f0b2f045dd0",
+      "prompt_sha256": "13dbe4bb125de9ed4ce0f120b143b439afce42fadb8eec113d792dbd4092552b"
+    },
+    {
+      "source": "toucan",
+      "uid": "b0abd895-4c3d-527a-b7c3-8e048c3ec705",
+      "response": "openapi-mcp-server-getApiOverview",
+      "context_sha256": "6cd2fb58b2ae18e440be6c3803d7aadc3792ebe17165aaf2c5426865f90c0d5c",
+      "prompt_sha256": "1e0b264c61ff5478f041c0b41bb195c072d152766e32ffd46f22889f7da70a66"
+    },
+    {
+      "source": "nemotron",
+      "uid": "30929fc7-b495-4325-9b49-6daf1522fab6",
+      "response": "tool_a",
+      "context_sha256": "523e690284497a85e9436c72c32d19be75e7119ac12bd650f1a5c418a2b7c024",
+      "prompt_sha256": "3a703dfd8d8ca7102ac771843d46d50b9b68287f19a4016e751bb94cbbf473c0"
+    },
+    {
+      "source": "toucan",
+      "uid": "abc09a24-55b1-5b94-a335-9e831ba3e2eb",
+      "response": "elevator-pitch-analyze_idea_tool",
+      "context_sha256": "69763d236e19040cca3216d4a27c784f02c43997599774b5f44832d455f52be3",
+      "prompt_sha256": "3128065a7e02bf087ce6269a5a1c7b115ed48ac90c2ba9ba72c5a75f7e86a4e9"
+    },
+    {
+      "source": "nemotron",
+      "uid": "891fbeef-a193-4aa2-a248-7af47c6ac588",
+      "response": "tool_c",
+      "context_sha256": "7c0ebc2b76acd3b90d3d0effadc041d7ee05a2cf7c426849ef6096222462fa56",
+      "prompt_sha256": "c6441eb70ed3efc9534a0f1d08366dfdf8e2df91d4b00bbd8c550c2df662fba2"
+    },
+    {
+      "source": "nemotron",
+      "uid": "3227c278-d8c8-4a85-835c-b0b31c7f18b3",
+      "response": "tool_d",
+      "context_sha256": "9ddb4404696d51bbe2cacf220cbf0c1a0e1eb76bdc5fa597ea69d1a34fbee3ba",
+      "prompt_sha256": "ac9d98c5621990bba78dcfd15cfefcd31ecc7dcf2c8240cb7a95276729dc42ae"
+    },
+    {
+      "source": "nemotron",
+      "uid": "ac3b5d40-6959-4f71-a242-dbda60275a6d",
+      "response": "tool_q",
+      "context_sha256": "e60649c1f89813832f546ded5ab35a7b61ca74e3eabd932c698a7ef9c607066e",
+      "prompt_sha256": "a99d3e92cf68fc74795259fd51a1d98dcb82a981c957a8d0858c3a58b41eee88"
+    },
+    {
+      "source": "nemotron",
+      "uid": "c82836f1-785b-4c6b-9766-fd82e90df9f0",
+      "response": "tool_c",
+      "context_sha256": "94cb7d71156c5d4b8a2dc79bfdbb21b70b4b19ec8017f54696564d6ad5b6bed3",
+      "prompt_sha256": "4a7323598de0843699bdc4030e0bf88ff2a0ad05282f7eb94a4035197b00afcd"
+    },
+    {
+      "source": "nemotron",
+      "uid": "ff7d0805-6bd5-4f1a-9163-4e31a8bf9bf1",
+      "response": "get",
+      "context_sha256": "e4ff06ab40cbd34afa77490fa277e1343dd46235e96ceb59a9bc9c7be11e9704",
+      "prompt_sha256": "9e7761e9dc7e02eb65b7f2974389eb0feb5747679001dca2f8f0ef95356e38e5"
+    },
+    {
+      "source": "toucan",
+      "uid": "ff200bb8-8418-529f-a928-e2a1cad1d81c",
+      "response": "advanced-calculator-server-quadratic_roots",
+      "context_sha256": "4d6af9c867b6399a1b1bd5072c31f6efdd362159df15f101de11e160f45605d2",
+      "prompt_sha256": "622376983b6c4298424c52c2470582e298a1124fc5296b1c75e7b390ec7f71c0"
+    },
+    {
+      "source": "toucan",
+      "uid": "6dc314c0-48b9-53e8-a7f9-a5aa82f750f3",
+      "response": "tool_j",
+      "context_sha256": "b15db08f243ad171ad2ace72164628d418cddb14bb214bd7a249997555e13211",
+      "prompt_sha256": "e0ba69c91abc75debdca3760a0ed0dafaa987e09cd87e5de5e658beab1320ac8"
+    },
+    {
+      "source": "nemotron",
+      "uid": "98afd543-ecd6-4b45-8602-34a9f9be64e8",
+      "response": "tool_q",
+      "context_sha256": "ded281980ed3cc4de831648007dad8761bf9cff366c68e006701870c3610947b",
+      "prompt_sha256": "84236e0436422fdc4c88ee12f2d1521bf59520e12ee280155d37359dca9b23db"
+    },
+    {
+      "source": "toucan",
+      "uid": "33caac0e-a3ed-5235-8a14-d70c92df5b46",
+      "response": "leetcode-get_problem",
+      "context_sha256": "30e377dd020e4886685e613133ca566d1fef1bf623eebd24df73b32bcb99a16d",
+      "prompt_sha256": "d49b46cc1014a3d456ff79806bf683157bf427b98afd3495b4cbb26fd734cd18"
+    },
+    {
+      "source": "toucan",
+      "uid": "2d1f6f5f-194d-5bc5-95f4-4dcc95258704",
+      "response": "tool_b",
+      "context_sha256": "6fff5d27c0271adff9ff2af81a320e0a14eea8d40f843e71e4a7f6ef6b62264e",
+      "prompt_sha256": "89047d714f0e0de587cf54bd53de220eb8251193cb4191b530db94f29860334d"
+    },
+    {
+      "source": "toucan",
+      "uid": "b7fadf18-2c93-55f3-b063-d7101eccc779",
+      "response": "bible-verse-access-server-get_bible_verse",
+      "context_sha256": "ba48400a14e53cfb6917579f97c8ab90b8c5fc11d137e81cafcc967ad6df13dd",
+      "prompt_sha256": "8b39c87d71a993842747b6297e27c50efc925134a852bd834ccb78e03e5885b4"
+    },
+    {
+      "source": "toucan",
+      "uid": "b6a8dba8-39a7-587e-9515-1e20b3fe2bd9",
+      "response": "dog-image-fetcher-get_dog_breeds",
+      "context_sha256": "9b4cd68bce8a8af851531772692814e5649562aab8ea7dc1ee8fb57d82dc2480",
+      "prompt_sha256": "60df7f8a0b0761a8c9ea1a7608ae8e7ad79d1cfdfda8f6eec824e6151733b46f"
+    },
+    {
+      "source": "toucan",
+      "uid": "5a98e9b9-a66d-5884-81e4-e398a245d2e3",
+      "response": "bible-verse-access-server-get_bible_verse",
+      "context_sha256": "b81f79c80a2e633fce768714b06a31ed297e95e4cad4422bebab849df5085f48",
+      "prompt_sha256": "9ad3bb99f329283ab3c051fafda217d5d4c6cd64217a6ddfd83fa7c26f12e28c"
+    },
+    {
+      "source": "toucan",
+      "uid": "988553fc-b631-5dbc-8005-cbfd2fbc1dc0",
+      "response": "tool_c",
+      "context_sha256": "b70d746bb2e18e826571743685e755745dce03734daf08bde221ec55e786c310",
+      "prompt_sha256": "81ead7e0638f5629b1894991a437ecada09fca2e61e6202ac5913512ae5052a5"
+    },
+    {
+      "source": "toucan",
+      "uid": "87fc5642-6f3f-58f6-a8d7-041fcd441e0d",
+      "response": "manga-translator-get_random_joke",
+      "context_sha256": "bdd3ef2ccb47e92e75817a85b8789a656a9cddf718def946ec157218c100abb9",
+      "prompt_sha256": "bbff527052e39d66afa85ba81d5e8e3328cc25ae0c503a070a9ab9a618ae8a2e"
+    }
+  ]
+}
