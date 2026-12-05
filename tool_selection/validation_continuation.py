@@ -412,9 +412,9 @@ def train(resume, deadline):
     configuration = dict(plan['original_config'])
     configuration.update(from_pretrained_checkpoint=str(resume/'pytorch_model.bin'),
         resume_from_checkpoint=str(resume),max_steps=start_step+ADDITIONAL_STEPS,
-        learning_rate=LOWER_LR,ignore_data_skip=False,save_steps=250,save_total_limit=4,
+        learning_rate=LOWER_LR,ignore_data_skip=False,save_steps=250,save_total_limit=plan.get('save_total_limit',4),
         dataloader_num_workers=0,dataloader_prefetch_factor=None,report_to=['tensorboard'],
-        notes='Validation-only500-update true resume; optimizer/scheduler LR overridden after restoration.')
+        notes=plan.get('notes','Validation-only500-update true resume; optimizer/scheduler LR overridden after restoration.'))
     path = job_root()/'continuation_config.yaml'
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(yaml.safe_dump(configuration,sort_keys=False))
@@ -451,7 +451,7 @@ def train(resume, deadline):
                 current.update(step=state.global_step,new_updates=completed,seconds_per_update=rate,epoch=state.epoch)
                 write(state_path,current)
                 status(phase='lower_lr_training',step=state.global_step,start_step=start_step,
-                       new_updates=completed,target_new_updates=500,eta_seconds=max(0,500-completed)*rate)
+                       new_updates=completed,target_new_updates=ADDITIONAL_STEPS,eta_seconds=max(0,ADDITIONAL_STEPS-completed)*rate)
             if stop:
                 control.should_training_stop=True
                 control.should_save=True

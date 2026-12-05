@@ -39,10 +39,10 @@ class TrainerContinuationTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.directory = Path(self.temporary.name)
 
-    def make_trainer(self, name, maximum, callback=None):
+    def make_trainer(self, name, maximum, callback=None, dataset_length=32):
         class Dataset(torch.utils.data.Dataset):
             def __len__(self):
-                return 32
+                return dataset_length
 
             def __getitem__(self, index):
                 return {'input_ids': [index], 'labels': index % 3}
@@ -50,7 +50,7 @@ class TrainerContinuationTests(unittest.TestCase):
         class Model(torch.nn.Module):
             def __init__(self):
                 super().__init__()
-                self.embedding = torch.nn.Embedding(32, 4)
+                self.embedding = torch.nn.Embedding(max(32,dataset_length), 4)
                 self.dropout = torch.nn.Dropout(0.2)
                 self.projection = torch.nn.Linear(4, 3)
                 self.visited = []
@@ -169,6 +169,22 @@ class TrainerContinuationTests(unittest.TestCase):
         with self.assertRaises((ValueError, FileNotFoundError)):
             trainer.train(resume_from_checkpoint=str(self.directory / 'absent'))
         self.assertEqual(trainer.model.visited, [])
+
+    def test_uninterrupted_resume_crosses_epoch_with_partial_accumulation(self):
+        # Resume before the first epoch boundary, then continue across it once,
+        # matching the production extended run's single uninterrupted resume.
+        reference=self.make_trainer('epoch-reference',20,dataset_length=33)
+        reference.train()
+        partial=self.make_trainer('epoch-partial',3,dataset_length=33)
+        partial.train()
+        checkpoint=Path(partial.args.output_dir)/'checkpoint-3'
+        resumed=self.make_trainer('epoch-resumed',20,dataset_length=33)
+        resumed.train(resume_from_checkpoint=str(checkpoint))
+        self.assertEqual(partial.model.visited,reference.model.visited[:6])
+        self.assertEqual(resumed.model.visited,reference.model.visited[6:])
+        for name,expected in reference.model.state_dict().items():
+            torch.testing.assert_close(expected,resumed.model.state_dict()[name],rtol=0,atol=1e-7)
+        self.assert_optimizer_state_equal(_state_copy(reference.optimizer),_state_copy(resumed.optimizer))
 
 
 if __name__ == '__main__':
