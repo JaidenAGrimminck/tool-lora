@@ -420,6 +420,9 @@ def train(resume, deadline):
     path.write_text(yaml.safe_dump(configuration,sort_keys=False))
     state_path = job_root()/'training_status.json'
     original = trainers.CrossEntropyTrainer
+    if plan.get('resume_epoch_boundary_fix'):
+        from tool_selection.resume_epoch_boundary import corrected_trainer_class
+        original = corrected_trainer_class(original)
 
     class Progress(TrainerCallback):
         def on_train_begin(self,args,state,control,optimizer=None,lr_scheduler=None,**kwargs):

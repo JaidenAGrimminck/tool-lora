@@ -49,7 +49,7 @@ def configure_core():
 
 def verify_source(plan):
     core.verify_code(plan)
-    if plan['maximum_gpu_seconds']!=MAX_SECONDS or plan['mode']!='continuation_only':
+    if plan['maximum_gpu_seconds']!=MAX_SECONDS or plan['mode']!='continuation_only' or not plan.get('resume_epoch_boundary_fix'):
         raise ValueError('Experiment scope/budget differs from the authorized continuation')
 
 
@@ -111,6 +111,7 @@ def prepare():
           'starting_checkpoint':str(START_CHECKPOINT/'pytorch_model.bin'),'starting_total_tool_updates':START_TOTAL_UPDATES,
           'target_new_updates':TARGET_NEW_UPDATES,'target_total_tool_updates':START_TOTAL_UPDATES+TARGET_NEW_UPDATES,
           'learning_rate':1e-5,'save_total_limit':16,'save_every_updates':250,
+          'resume_epoch_boundary_fix':True,
           'validation_every_saved_updates':500,'development_examples':512,'reporting_validation_examples':842,
           'notes':'Nine-hour continuation only; exact full-state resume from5000; same1e-5 LR/data/packing; validation selection only.',
           'official_inputs_accessed':False,'graphs_created_before_submission':True,'pre_training_graphs':graphs,

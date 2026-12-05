@@ -50,6 +50,33 @@ The job may finish sooner. Queue waiting does not consume this GPU allocation.
 Before preparing or submitting a job, duplicate receipts and exact source/version,
 checkpoint, cache and validation-snapshot identities are checked on CPU.
 
+## Epoch-boundary resume correction
+
+The first launcher attempt at commit `6c13bb4` stopped in the CPU regression test
+before calling sbatch. No GPU job or GPU allocation resulted from that attempt.
+The test exposed an upstream Transformers 4.51.3 resume issue: after skipping
+already processed batches, its batch counter starts at zero while its test for
+the final partial accumulation group still uses the original full epoch length.
+It also calculates updates per epoch with floor division even though the final
+partial group is an optimizer update. This can change training after resuming
+across an epoch boundary; it is not a failed GPU or a failed model fit.
+
+`resume_epoch_boundary.py` supplies a narrowly scoped correction for this new
+run. It preserves the absolute batch position, counts partial groups with ceiling
+division, and records the correct epoch progress. It requires the exact reviewed
+upstream loop SHA256 and Transformers 4.51.3, and only supports the one-device,
+batch-one, explicit-step configuration used here. Installed libraries and earlier
+experiment code/worktrees are not modified. The existing starting checkpoint is
+before its first filtered-data epoch boundary, so its step/data position is
+compatible with the correction.
+
+Regression tests compare example order, final weights, optimizer moments and
+epoch progress with uninterrupted training. They cover crossing an incomplete
+accumulation group, resuming again after that boundary, and accumulation of eight
+microbatches as in production. All mandatory tests run on CPU in the original
+Perlmutter environment before any GPU submission. The learning rate, data,
+starting model and nine-hour cap are unchanged.
+
 ## Starting checkpoint
 
 ```text

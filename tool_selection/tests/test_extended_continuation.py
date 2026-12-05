@@ -79,6 +79,7 @@ class ExtendedContinuationChecks(unittest.TestCase):
                 self.assertEqual(plan['maximum_gpu_seconds'],32400)
                 self.assertEqual(plan['target_total_tool_updates'],8000)
                 self.assertEqual(plan['save_total_limit'],16)
+                self.assertTrue(plan['resume_epoch_boundary_fix'])
                 self.assertFalse(plan['official_inputs_accessed'])
                 self.assertEqual(len(plan['candidates']),1)
                 self.assertEqual(len(plan['pre_training_graphs']),2)

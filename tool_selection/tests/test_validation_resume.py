@@ -39,7 +39,7 @@ class TrainerContinuationTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.directory = Path(self.temporary.name)
 
-    def make_trainer(self, name, maximum, callback=None, dataset_length=32):
+    def make_trainer(self, name, maximum, callback=None, dataset_length=32, accumulation=2):
         class Dataset(torch.utils.data.Dataset):
             def __len__(self):
                 return dataset_length
@@ -68,7 +68,7 @@ class TrainerContinuationTests(unittest.TestCase):
             output_dir=str(self.directory / name),
             max_steps=maximum,
             per_device_train_batch_size=1,
-            gradient_accumulation_steps=2,
+            gradient_accumulation_steps=accumulation,
             dataloader_num_workers=0,
             dataloader_pin_memory=False,
             seed=5470,
@@ -87,7 +87,8 @@ class TrainerContinuationTests(unittest.TestCase):
             report_to=[],
             disable_tqdm=True,
         )
-        trainer = Trainer(
+        from tool_selection.resume_epoch_boundary import corrected_trainer_class
+        trainer = corrected_trainer_class(Trainer)(
             model=model, args=arguments, train_dataset=Dataset(),
             callbacks=[] if callback is None else [callback],
         )
@@ -182,6 +183,36 @@ class TrainerContinuationTests(unittest.TestCase):
         resumed.train(resume_from_checkpoint=str(checkpoint))
         self.assertEqual(partial.model.visited,reference.model.visited[:6])
         self.assertEqual(resumed.model.visited,reference.model.visited[6:])
+        for name,expected in reference.model.state_dict().items():
+            torch.testing.assert_close(expected,resumed.model.state_dict()[name],rtol=0,atol=1e-7)
+        self.assert_optimizer_state_equal(_state_copy(reference.optimizer),_state_copy(resumed.optimizer))
+
+    def test_resume_after_partial_epoch_tail_matches_uninterrupted(self):
+        # An odd-length epoch has ceil(33/2)=17 updates, not floor(33/2).
+        # Check a later resume as well, so future saved checkpoints remain usable.
+        reference=self.make_trainer('later-reference',40,dataset_length=33)
+        reference.train()
+        partial=self.make_trainer('later-partial',18,dataset_length=33)
+        partial.train()
+        self.assertEqual(len(partial.model.visited),35)
+        resumed=self.make_trainer('later-resumed',40,dataset_length=33)
+        resumed.train(resume_from_checkpoint=str(Path(partial.args.output_dir)/'checkpoint-18'))
+        self.assertEqual(resumed.model.visited,reference.model.visited[35:])
+        self.assertEqual(resumed.state.epoch,reference.state.epoch)
+        for name,expected in reference.model.state_dict().items():
+            torch.testing.assert_close(expected,resumed.model.state_dict()[name],rtol=0,atol=1e-7)
+        self.assert_optimizer_state_equal(_state_copy(reference.optimizer),_state_copy(resumed.optimizer))
+
+    def test_eight_microbatch_resume_preserves_epoch_tail(self):
+        reference=self.make_trainer('eight-reference',8,dataset_length=25,accumulation=8)
+        reference.train()
+        partial=self.make_trainer('eight-partial',3,dataset_length=25,accumulation=8)
+        partial.train()
+        resumed=self.make_trainer('eight-resumed',8,dataset_length=25,accumulation=8)
+        resumed.train(resume_from_checkpoint=str(Path(partial.args.output_dir)/'checkpoint-3'))
+        self.assertEqual(partial.model.visited,reference.model.visited[:24])
+        self.assertEqual(resumed.model.visited,reference.model.visited[24:])
+        self.assertEqual(resumed.state.epoch,reference.state.epoch)
         for name,expected in reference.model.state_dict().items():
             torch.testing.assert_close(expected,resumed.model.state_dict()[name],rtol=0,atol=1e-7)
         self.assert_optimizer_state_equal(_state_copy(reference.optimizer),_state_copy(resumed.optimizer))
