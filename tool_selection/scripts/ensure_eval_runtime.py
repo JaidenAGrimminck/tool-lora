@@ -62,6 +62,8 @@ def ensure(root, base):
     print('CPU runtime check: checking that Python really executes code...', file=sys.stderr, flush=True)
     valid, details = probe(old)
     evidence['old_probe'] = details
+    evidence['healthy'] = False
+    (runtime / 'health.json').write_text(json.dumps(evidence, indent=2) + '\n')
     selected = old
     if valid is None:
         print('Existing interpreter failed its execution probe. Preparing an isolated Python3.10.22; old environment untouched.', file=sys.stderr, flush=True)
@@ -77,7 +79,7 @@ def ensure(root, base):
         environment = dict(os.environ, UV_PYTHON_INSTALL_DIR=str(installs),
                            UV_PYTHON_BIN_DIR=str(runtime / 'bin'), UV_PYTHON_INSTALL_BIN='0')
         subprocess.run([uv, 'python', 'install', '3.10.22'], env=environment,
-                       stdin=subprocess.DEVNULL, check=True, timeout=600)
+                       stdin=subprocess.DEVNULL, stdout=sys.stderr, stderr=sys.stderr, check=True, timeout=600)
         binaries = sorted(installs.glob('*/bin/python3.10'))
         fresh = None
         for candidate in binaries:
@@ -94,7 +96,7 @@ def ensure(root, base):
         private_env = runtime / 'venv'
         if not private_env.exists():
             subprocess.run([str(fresh), '-m', 'venv', '--without-pip', str(private_env)],
-                           stdin=subprocess.DEVNULL, check=True, timeout=120)
+                           stdin=subprocess.DEVNULL, stdout=sys.stderr, stderr=sys.stderr, check=True, timeout=120)
         # Reuse package bytes read-only. The new interpreter/venv live in this worktree.
         private_site = private_env / 'lib/python3.10/site-packages'
         private_site.mkdir(parents=True, exist_ok=True)
