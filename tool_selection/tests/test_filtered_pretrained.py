@@ -55,12 +55,12 @@ class DirectFilteredChecks(unittest.TestCase):
             with patch.object(work, 'PLAN', path), patch.object(work, 'prepare', return_value={'git_commit': 'fixed'}), \
                  patch.object(work, 'verify_source'), patch.object(work.subprocess, 'run', return_value=SimpleNamespace(returncode=0, stdout='', stderr='')) as preflight, \
                  patch.object(work.subprocess, 'check_output', return_value='12345;cluster\n') as submit:
-                work.submit(5)
-            self.assertIn('--time=05:00:00', preflight.call_args.args[0])
-            self.assertIn('--time=05:00:00', submit.call_args.args[0])
+                work.submit(9)
+            self.assertIn('--time=09:00:00', preflight.call_args.args[0])
+            self.assertIn('--time=09:00:00', submit.call_args.args[0])
             self.assertIn('--gpus=1', submit.call_args.args[0])
             self.assertIn('--no-requeue', submit.call_args.args[0])
-            self.assertEqual(work.core.read(path / 'submission.json')['maximum_gpu_hours'], 5)
+            self.assertEqual(work.core.read(path / 'submission.json')['maximum_gpu_hours'], 9)
             self.assertEqual(work.core.read(path / 'submission.json')['job_id'], '12345')
 
     def test_cpu_preparation_reuses_exact_filtered_data_and_release(self):

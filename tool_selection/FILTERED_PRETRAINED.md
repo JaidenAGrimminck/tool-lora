@@ -1,5 +1,8 @@
 # Direct filtered adaptation from released D2L
 
+The user authorized **nine additional GPU-hours** for this new job, independently
+of the existing continuation's nine-hour cap: eighteen combined maximum.
+
 This is a NEW independent job in `$PSCRATCH/tool-lora-filtered-from-pretrained`
 on branch `farhan/filtered-from-pretrained`. It does not edit the running
 continuation job 62710694, its source, optimizer, data or checkpoints.
@@ -54,11 +57,11 @@ previous tool-training run is loaded.
 
 ## Launch while already logged into Perlmutter
 
-After agreeing an ADDITIONAL cap, substitute it below (example: five hours):
+Launch with the authorized nine-hour ADDITIONAL cap:
 
 ```bash
 git -C "$PSCRATCH/tool-lora" fetch origin farhan/filtered-from-pretrained
-git -C "$PSCRATCH/tool-lora" show FETCH_HEAD:tool_selection/scripts/start_filtered_pretrained.sh | bash -s -- --gpu-hours 5
+git -C "$PSCRATCH/tool-lora" show FETCH_HEAD:tool_selection/scripts/start_filtered_pretrained.sh | bash -s -- --gpu-hours 9
 ```
 
 This creates the separate worktree, reuses the existing environment and pretrained
@@ -71,7 +74,7 @@ does not download a receipt to the Mac; receipt and plan remain in
 Mac helper (same explicit cap):
 
 ```bash
-bash ~/Desktop/tool-lora-audit/accuracy-investigation/start-filtered-pretrained.sh --gpu-hours 5
+bash ~/Desktop/tool-lora-audit/accuracy-investigation/start-filtered-pretrained.sh --gpu-hours 9
 ```
 
 ## Monitor and preserve

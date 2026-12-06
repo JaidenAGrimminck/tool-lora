@@ -7,7 +7,7 @@
 #SBATCH --ntasks=1
 #SBATCH --gpus-per-task=1
 #SBATCH --cpus-per-task=32
-#SBATCH --time=05:00:00
+#SBATCH --time=09:00:00
 #SBATCH --no-requeue
 #SBATCH --output=filtered-pretrained-%j.out
 set -euo pipefail
