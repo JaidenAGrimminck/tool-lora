@@ -32,10 +32,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import glob as globmod
 import json
 import os
 import platform
 import random
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -214,11 +216,31 @@ def run_condition(runner: RetentionRunner, items_by_ds: dict[str, list]) -> dict
     return out
 
 
+def checkpoint_step(path: Path) -> int:
+    """Extract the training step from a .../checkpoint-<N>/... path (-1 if absent)."""
+    m = re.search(r"checkpoint-(\d+)", str(path))
+    return int(m.group(1)) if m else -1
+
+
+def resolve_checkpoints(args) -> list[Path]:
+    """Checkpoint list from --checkpoint-glob (sorted by step) or a single --checkpoint."""
+    if args.checkpoint_glob:
+        paths = [Path(p) for p in globmod.glob(args.checkpoint_glob)]
+        return sorted(paths, key=checkpoint_step)
+    if args.checkpoint:
+        return [args.checkpoint]
+    return []
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--download", action="store_true",
                         help="prefetch datasets into the HF cache (run on a login node) and exit")
-    parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--checkpoint", type=Path,
+                        help="single checkpoint .bin to evaluate")
+    parser.add_argument("--checkpoint-glob", type=str,
+                        help="glob matching many checkpoints to sweep, e.g. "
+                             "'train_outputs/runs/<run>/checkpoint-*/pytorch_model.bin'")
     parser.add_argument("--data-dir", type=Path, help="dir with the tool-selection eval JSONL files")
     parser.add_argument("--catalog-file", default="hard_named_24_tools.jsonl", choices=EVAL_FILES,
                         help="which eval file's first catalog to internalize for the ADAPTED condition")
@@ -233,10 +255,14 @@ def main() -> None:
         download_all(args.datasets)
         return
 
-    if args.checkpoint is None or args.data_dir is None:
-        parser.error("--checkpoint and --data-dir are required for evaluation")
+    checkpoints = resolve_checkpoints(args)
+    if not checkpoints or args.data_dir is None:
+        parser.error("provide --data-dir and one of --checkpoint / --checkpoint-glob")
+    print(f"{len(checkpoints)} checkpoint(s) to evaluate:", flush=True)
+    for ckpt in checkpoints:
+        print(f"  step {checkpoint_step(ckpt):>8}  {ckpt}", flush=True)
 
-    # Sample the MCQ sets once; identical questions used for base and adapted.
+    # Sample the MCQ sets once; identical questions used for base and every checkpoint.
     items_by_ds = {name: load_mcq(name, args.n, args.seed) for name in args.datasets}
     for name, items in items_by_ds.items():
         print(f"{name}: {len(items)} questions", flush=True)
@@ -244,56 +270,78 @@ def main() -> None:
     # Catalog to internalize for the ADAPTED condition.
     catalog_tools = load_eval_file(args.data_dir, args.catalog_file)[0].tools
 
-    runner = RetentionRunner(args.checkpoint, args.seed, not args.no_flash_attn)
-    torch = runner.torch
+    def overall(cond):
+        return sum(cond[n]["correct"] for n in args.datasets) / sum(cond[n]["n"] for n in args.datasets)
+
+    runner = None
+    base = None
+    base_overall = None
+    per_checkpoint = []
     import transformers
 
-    # BASE condition (adapter disabled).
-    runner.reset()
-    print("\n=== BASE (adapter disabled) ===", flush=True)
-    base = run_condition(runner, items_by_ds)
-    for n, s in base.items():
-        print(f"  {n:<16} {s['correct']}/{s['n']} = {s['accuracy']:.3f}", flush=True)
+    for i, ckpt in enumerate(checkpoints):
+        step = checkpoint_step(ckpt)
+        # Fresh model per checkpoint (each has different hypernet weights).
+        if runner is not None:
+            del runner.model
+            runner.torch.cuda.empty_cache()
+        runner = RetentionRunner(ckpt, args.seed, not args.no_flash_attn)
+        torch = runner.torch
 
-    # ADAPTED condition (hypernetwork LoRA active).
-    intern_s = runner.internalize(catalog_tools)
-    print(f"\n=== ADAPTED (internalized {args.catalog_file}, {intern_s:.3f}s) ===", flush=True)
-    adapted = run_condition(runner, items_by_ds)
-    for n, s in adapted.items():
-        print(f"  {n:<16} {s['correct']}/{s['n']} = {s['accuracy']:.3f}", flush=True)
+        # BASE is the frozen Gemma - identical across checkpoints, so measure it once.
+        if base is None:
+            runner.reset()
+            print("\n=== BASE (adapter disabled, measured once) ===", flush=True)
+            base = run_condition(runner, items_by_ds)
+            base_overall = overall(base)
+            for n, s in base.items():
+                print(f"  {n:<16} {s['correct']}/{s['n']} = {s['accuracy']:.3f}", flush=True)
+
+        intern_s = runner.internalize(catalog_tools)
+        print(f"\n=== ADAPTED step {step} (internalized {args.catalog_file}, {intern_s:.3f}s) ===", flush=True)
+        adapted = run_condition(runner, items_by_ds)
+        for n, s in adapted.items():
+            delta = s["accuracy"] - base[n]["accuracy"]
+            print(f"  {n:<16} {s['correct']}/{s['n']} = {s['accuracy']:.3f}  (delta {delta:+.3f})", flush=True)
+
+        per_dataset = {
+            name: {
+                "n": base[name]["n"],
+                "base_accuracy": base[name]["accuracy"],
+                "adapted_accuracy": adapted[name]["accuracy"],
+                "retention_delta": adapted[name]["accuracy"] - base[name]["accuracy"],
+            }
+            for name in args.datasets
+        }
+        per_checkpoint.append({
+            "checkpoint": str(ckpt),
+            "step": step,
+            "internalize_seconds": intern_s,
+            "per_dataset": per_dataset,
+            "adapted_overall": overall(adapted),
+            "retention_delta_overall": overall(adapted) - base_overall,
+            "_adapted_rows": adapted,  # kept for the per-question CSV; stripped from JSON
+        })
 
     # Report.
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run_dir = args.output_root / timestamp
+    run_dir = args.output_root / f"{timestamp}_sweep"
     run_dir.mkdir(parents=True, exist_ok=True)
 
-    per_dataset = {}
-    for name in args.datasets:
-        b, a = base[name]["accuracy"], adapted[name]["accuracy"]
-        per_dataset[name] = {
-            "n": base[name]["n"],
-            "base_accuracy": b,
-            "adapted_accuracy": a,
-            "retention_delta": a - b,
-            "retention_ratio": (a / b) if b > 0 else None,
-        }
-    base_overall = sum(base[n]["correct"] for n in args.datasets) / sum(base[n]["n"] for n in args.datasets)
-    adapted_overall = sum(adapted[n]["correct"] for n in args.datasets) / sum(base[n]["n"] for n in args.datasets)
-
     summary = {
-        "checkpoint": str(args.checkpoint),
         "base_model": runner.base_model_name,
         "prompt_version": ADAPTER_PROMPT_VERSION,
         "internalized_catalog": args.catalog_file,
-        "internalize_seconds": intern_s,
         "n_per_dataset": args.n,
         "seed": args.seed,
-        "per_dataset": per_dataset,
-        "overall": {
-            "base_accuracy": base_overall,
-            "adapted_accuracy": adapted_overall,
-            "retention_delta": adapted_overall - base_overall,
+        "datasets": args.datasets,
+        "base": {
+            "per_dataset": {n: base[n]["accuracy"] for n in args.datasets},
+            "overall": base_overall,
         },
+        "checkpoints": [
+            {k: v for k, v in c.items() if k != "_adapted_rows"} for c in per_checkpoint
+        ],
         "gpu": torch.cuda.get_device_name(0),
         "torch": torch.__version__,
         "transformers": transformers.__version__,
@@ -304,21 +352,26 @@ def main() -> None:
     }
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
-    # Per-question CSV (both conditions).
-    with (run_dir / "per_question.csv").open("w", newline="") as f:
+    # Sweep CSV: one row per checkpoint x dataset, plus base as step=-1.
+    with (run_dir / "sweep.csv").open("w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["dataset", "condition", "question", "answer_idx", "predicted_idx", "correct"])
-        for cond_name, cond in (("base", base), ("adapted", adapted)):
-            for ds_name in args.datasets:
-                for r in cond[ds_name]["rows"]:
-                    w.writerow([ds_name, cond_name, r["question"], r["answer_idx"],
-                                r["predicted_idx"], r["correct"]])
+        w.writerow(["step", "checkpoint", "dataset", "base_accuracy",
+                    "adapted_accuracy", "retention_delta"])
+        for name in args.datasets:
+            w.writerow([-1, "BASE", name, base[name]["accuracy"], base[name]["accuracy"], 0.0])
+        for c in per_checkpoint:
+            for name in args.datasets:
+                d = c["per_dataset"][name]
+                w.writerow([c["step"], c["checkpoint"], name,
+                            d["base_accuracy"], d["adapted_accuracy"], d["retention_delta"]])
 
-    print(f"\n{'dataset':<16}{'base':>8}{'adapted':>10}{'delta':>8}")
-    for name, s in per_dataset.items():
-        print(f"{name:<16}{s['base_accuracy']:>8.3f}{s['adapted_accuracy']:>10.3f}{s['retention_delta']:>+8.3f}")
-    print(f"{'OVERALL':<16}{base_overall:>8.3f}{adapted_overall:>10.3f}{adapted_overall - base_overall:>+8.3f}")
-    print(f"\nResults: {run_dir}")
+    # Final table.
+    print(f"\n{'step':>8}{'overall_adapted':>18}{'delta_vs_base':>16}")
+    print(f"{'BASE':>8}{base_overall:>18.3f}{0.0:>16.3f}")
+    for c in per_checkpoint:
+        print(f"{c['step']:>8}{c['adapted_overall']:>18.3f}{c['retention_delta_overall']:>+16.3f}")
+    print(f"\nBase overall: {base_overall:.3f}  (reference)")
+    print(f"Results: {run_dir}")
 
 
 if __name__ == "__main__":
