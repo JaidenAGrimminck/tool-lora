@@ -5,14 +5,18 @@
 #SBATCH --ntasks=1
 #SBATCH --gpus-per-task=1
 #SBATCH --cpus-per-task=32
-#SBATCH --time=00:15:00
+#SBATCH --time=01:00:00
 #SBATCH --output=eval-retention-%j.out
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-user=trashgimmulosmani@gmail.com
 
-# Compute nodes have no internet: datasets must already be cached in $HF_HOME.
-# Prefetch ONCE on a login node first:
+# QLoRA-style capability-retention sweep: base Gemma (measured once) vs each
+# checkpoint's hypernetwork-generated adapter, on 100 ARC-Challenge questions.
+#
+# Compute nodes have no internet: prefetch the dataset ONCE on a login node first:
 #   export HF_HOME=$PSCRATCH/huggingface
 #   cd $PSCRATCH/tool-lora && source .venv/bin/activate
-#   python -m tool_selection.eval_retention --download
+#   python -m tool_selection.eval_retention --download --datasets arc_challenge
 
 export HF_HOME=$PSCRATCH/huggingface
 export HF_HUB_OFFLINE=1
@@ -21,7 +25,7 @@ export HF_DATASETS_OFFLINE=1
 cd $PSCRATCH/tool-lora
 source .venv/bin/activate
 python -m tool_selection.eval_retention \
-  --checkpoint trained_d2l/gemma_demo/checkpoint-80000/pytorch_model.bin \
+  --checkpoint-glob 'train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-*/pytorch_model.bin' \
   --data-dir $PSCRATCH/tool-lora-data/eval \
   --catalog-file hard_named_24_tools.jsonl \
   --datasets arc_challenge \
