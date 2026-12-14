@@ -167,10 +167,13 @@ def main() -> None:
         "condition": CONDITION, "vllm_note": "latency uses shape-correct LoRA; accuracy from HF eval",
     }, indent=2) + "\n")
 
-    print(f"\n{'size':>6}{'inctx_ttft':>12}{'d2l_ttft':>10}{'inctx_tpot':>12}{'d2l_tpot':>10}")
+    print(f"\n{'size':>6}{'inctx_ttft':>12}{'d2l_ttft':>10}{'inctx_wall':>12}{'d2l_wall':>10}  (ms)")
     for r in results:
         print(f"{r['size']:>6}{str(r['incontext_ttft_ms']):>12}{str(r['d2l_ttft_ms']):>10}"
-              f"{str(r['incontext_tpot_ms']):>12}{str(r['d2l_tpot_ms']):>10}")
+              f"{r['incontext_wall_ms_per_req']:>12}{r['d2l_wall_ms_per_req']:>10}")
+    if all(r["incontext_ttft_ms"] is None for r in results):
+        print("\n(TTFT is None -> set VLLM_USE_V1=0 to get per-request metrics; "
+              "wall-ms-per-req columns are still valid.)")
     print(f"\nResults: {args.out}")
 
 

@@ -25,6 +25,7 @@
 export HF_HOME=$PSCRATCH/huggingface
 export HF_HUB_OFFLINE=1
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
+export VLLM_USE_V1=0   # V0 engine populates RequestOutput.metrics (TTFT/TPOT); V1 does not in offline mode
 
 cd $PSCRATCH/tool-lora
 source .venv/bin/activate
