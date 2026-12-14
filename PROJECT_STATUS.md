@@ -11,8 +11,8 @@ reported per file. See the top-level [README](README.md).
 |---|---|
 | (1) Prompt catalog | **Complete** — `tool_selection/results/setup_1_prompt_catalog/20261103T234659Z_candidate_constrained/` |
 | (2) Pretrained D2L | **Complete** — `tool_selection/results/setup_2_pretrained_gemma_demo_official/20261105T223508Z_candidate_constrained/` |
-| (3) Further-trained D2L | Not started |
-| (4) Reduced-training D2L | Not started |
+| (3) Further-trained D2L | Farhan's optimized continuation: reported 751/1,600 at 7,000 additional updates |
+| (4) Reduced-training D2L | Jimmy's original checkpoint sweep is archived separately |
 
 ## Setup (2) official result
 
@@ -31,6 +31,42 @@ used the same exact instruction, catalog order, candidate-constrained greedy dec
 and checksummed records as setup (1). See the committed
 [`RESULTS.md`](tool_selection/results/setup_2_pretrained_gemma_demo_official/20261105T223508Z_candidate_constrained/report/RESULTS.md)
 for counts, confidence intervals, cost measurements, and the graph.
+
+## Farhan's optimized D2L continuation
+
+The archived 5,000-update run used query-only prompts, full-catalog internalization,
+candidate-constrained greedy decoding, seed 5470, and eager attention on the
+eight official files (200 records each). The pinned 7,000-update evaluation code
+specifies the same settings.
+
+| Catalog family | Tools | 5,000 updates | 7,000 updates (reported) | Change (pp) |
+|---|---:|---:|---:|---:|
+| Random anonymous | 4 | 151/200 (75.5%) | 179/200 (89.5%) | +14.0 |
+| Random anonymous | 8 | 69/200 (34.5%) | 89/200 (44.5%) | +10.0 |
+| Random anonymous | 16 | 34/200 (17.0%) | 41/200 (20.5%) | +3.5 |
+| Random anonymous | 24 | 27/200 (13.5%) | 31/200 (15.5%) | +2.0 |
+| Hard named | 4 | 143/200 (71.5%) | 152/200 (76.0%) | +4.5 |
+| Hard named | 8 | 104/200 (52.0%) | 104/200 (52.0%) | 0.0 |
+| Hard named | 16 | 81/200 (40.5%) | 79/200 (39.5%) | −1.0 |
+| Hard named | 24 | 68/200 (34.0%) | 76/200 (38.0%) | +4.0 |
+| **Overall** | | **677/1,600 (42.3125%)** | **751/1,600 (46.9375%)** | **+4.625** |
+
+The reported net gain is 74 correct selections: 59 on random anonymous catalogs
+(35.125% → 42.5%) and 15 on hard named catalogs (49.5% → 51.375%). This is a
+descriptive comparison of two checkpoints from one trajectory. The branch record
+identifies the 7,000-update checkpoint as selected on development data. The checkpoint
+path was provided, but the official report, run manifest, and predictions were
+unavailable, so the 7,000-update score and the executed protocol could not be
+independently verified. No paired interval or new serving or partial-context measurement
+is reported.
+
+## Jimmy's original checkpoint sweep
+
+Jimmy's original FlashAttention 2 sweep ended at **635/1,600 (39.6875%)** at 5,000
+updates. Use its own checkpoints for the poster's reduced-training comparison.
+Farhan's eager results above belong to a different trajectory. The
+[reproducibility record](docs/FARHAN_7000_REPRODUCIBILITY.md) identifies the separate
+archives and the source for each result.
 
 ## Setup (2) preliminary result on BFCL
 

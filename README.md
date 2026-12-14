@@ -22,8 +22,8 @@ All setups use the same base model, `google/gemma-2-2b-it`, and the same evaluat
 |---|---|---|---|
 | 1 | Prompt catalog | Full tool catalog in the prompt, no adapter | **Done** on the official eval set |
 | 2 | Pretrained D2L | Adapter from the released `gemma_demo` hypernetwork, no extra training | **Done** on the official eval set |
-| 3 | Further-trained D2L | Adapter after continued hypernetwork training on tool-calling data | Not started |
-| 4 | Reduced-training D2L | Same as 3 with a reduced training budget (steps, data, batch size, LR) | Not started |
+| 3 | Further-trained D2L | Adapter after continued hypernetwork training on tool-calling data | Farhan's optimized checkpoint: **46.9375%** reported at 7,000 additional updates |
+| 4 | Reduced-training D2L | Same as 3 with a reduced training budget (steps, data, batch size, LR) | Jimmy's separate original checkpoint sweep is archived |
 
 ## Evaluation data
 
@@ -74,6 +74,28 @@ Full predictions, timings, 95% confidence intervals, and graph:
 
 The earlier 87.5% BFCL v3 `multiple` result remains an archived sanity check only; it
 used smaller 2–4-tool catalogs and is not comparable to the official eight-file table.
+
+### Farhan's optimized D2L continuation
+
+The development-selected checkpoint at **7,000 additional optimizer updates** from the
+released hypernetwork scored a reported **751/1,600 (46.9375%)** on the frozen official
+evaluation. Farhan's earlier query-only checkpoint at 5,000 updates scored **677/1,600
+(42.3125%)**, a descriptive difference of **+4.625 percentage points**.
+
+| Tools | Random anonymous, 7,000 | Hard named, 7,000 |
+|---:|---:|---:|
+| 4 | 89.5% | 76.0% |
+| 8 | 44.5% | 52.0% |
+| 16 | 20.5% | 39.5% |
+| 24 | 15.5% | 38.0% |
+
+The archived 5,000-update run used query-only prompts with the full catalog
+internalized and candidate-constrained greedy decoding. The pinned 7,000-update
+evaluator specifies the same protocol. Only the 7,000-update checkpoint was
+provided; the reported score could not be checked against predictions. Jimmy's
+original FlashAttention sweep is a separate experiment. See the
+[comparison table](PROJECT_STATUS.md#farhans-optimized-d2l-continuation) and
+[reproducibility record](docs/FARHAN_7000_REPRODUCIBILITY.md).
 
 ## Repository layout
 
