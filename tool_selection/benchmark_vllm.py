@@ -125,6 +125,12 @@ def main() -> None:
     sp = SamplingParams(temperature=0.0, max_tokens=args.max_new_tokens, ignore_eos=True)
     lora_req = LoRARequest("d2l_latency", 1, str(lora_path))
 
+    # Warm up CUDA graphs + LoRA kernels so the first measured size isn't inflated.
+    warm_ic, warm_qo = collect_prompts(args.data_dir, tokenizer, args.sizes[0], min(2, args.num_prompts))
+    llm.generate(warm_ic, sp)
+    llm.generate(warm_qo, sp, lora_request=lora_req)
+    print("warmup done", flush=True)
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     results = []
     warned = False
