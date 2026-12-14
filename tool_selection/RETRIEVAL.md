@@ -11,9 +11,10 @@ Run commands from the repository root. `get_tokenizer` is used only for D2L, and
 Each tool document is the original name, description, and parameter schema. A missing description is empty and missing parameters are `{}`. The gold tool is not an input to the document, the cache key, or the score.
 
 Cache keys include the format version and the canonical JSON of every tool in file
-order. Embedding keys also include the model, revision, and device. Two catalogs
-with the same names and different schemas do not share an entry. BM25's IDF is fit
-on that catalog only. Embeddings use masked mean pooling and L2 normalization.
+order. Embedding keys also include the model, revision, device, and input window
+settings. Two catalogs with the same names and different schemas do not share an
+entry. BM25's IDF is fit on that catalog only. Embeddings use masked mean pooling
+and L2 normalization.
 Queries use the model-card prefix `Represent this sentence for searching relevant passages: `;
 documents do not.
 
@@ -61,10 +62,12 @@ These tests do not load a checkpoint, a GPU, or the embedding weights.
 
 ## Perlmutter
 
-Download the embedding model once on a login node. GPU and many CPU compute nodes have `HF_HUB_OFFLINE=1`.
+The archived cold and warm BGE runs used the revision below and 512-token
+windows. Download the pinned model on a login node before using it offline:
 
 ```bash
-huggingface-cli download BAAI/bge-small-en-v1.5
+export EMBEDDING_REVISION=5c38ec7c405ec4b44b94cc5a9bb96e735b38267a
+huggingface-cli download BAAI/bge-small-en-v1.5 --revision "$EMBEDDING_REVISION"
 ```
 
 Smoke, two examples per file. These do not load Gemma.
@@ -77,7 +80,7 @@ python -m tool_selection.eval_retrieval \
 
 python -m tool_selection.eval_retrieval \
   --retriever embedding --selector direct --k 1 \
-  --embedding-model BAAI/bge-small-en-v1.5 --device cpu \
+  --embedding-model BAAI/bge-small-en-v1.5 --embedding-revision "$EMBEDDING_REVISION" --device cpu \
   --data-dir "$PSCRATCH/tool-lora-data/eval" \
   --experiment-id retrieval_embedding_direct_smoke --limit 2
 ```
@@ -122,7 +125,10 @@ Optional exports: `FILES`, `DATA_DIR`, `CACHE_DIR`, `OUTPUT_ROOT`, `SEED`, `DEVI
 
 - Scoring is an exact tool-name match. Anything `parse_free_form` cannot resolve is incorrect and is counted.
 - BM25 uses `k1=1.5`, `b=0.75`, and lowercase `[a-z0-9]+` tokens. Repeated query tokens count again.
-- Embedding inputs longer than the model limit raise. They are not truncated.
+- Long embedding inputs are split into nonoverlapping token windows (512 tokens
+  including special tokens for BGE-small). The window vectors are weighted by
+  non-padding token count, summed, and L2 normalized to one vector per input.
+  Use a fast tokenizer. The window policy and limit are recorded in the manifest.
 - Catalogs are not shortened to fit Gemma's context. An over-long prompt raises.
 - CPU retrieval latency is not a GPU measurement.
 - Plain `k=24` is the setup 1 comparison. D2L reranking is the adapter comparison with a smaller prompt and a smaller decoder constraint.

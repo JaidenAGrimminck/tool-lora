@@ -287,6 +287,10 @@ def main() -> None:
     for ckpt in checkpoints:
         print(f"  step {checkpoint_step(ckpt):>8}  {ckpt}", flush=True)
 
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_dir = args.output_root / f"{timestamp}_sweep"
+    run_dir.mkdir(parents=True, exist_ok=False)
+
     # Sample the MCQ sets once; identical questions used for base and every checkpoint.
     items_by_ds = {name: load_mcq(name, args.n, args.seed) for name in args.datasets}
     for name, items in items_by_ds.items():
@@ -347,11 +351,6 @@ def main() -> None:
             "retention_delta_overall": overall(adapted) - base_overall,
             "_adapted_rows": adapted,  # kept for the per-question JSONL; stripped from JSON
         })
-
-    # Report.
-    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run_dir = args.output_root / f"{timestamp}_sweep"
-    run_dir.mkdir(parents=True, exist_ok=True)
 
     summary = {
         "base_model": runner.base_model_name,

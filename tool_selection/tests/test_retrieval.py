@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 from tool_selection.eval_retrieval import (
     aggregate,
@@ -24,6 +25,7 @@ from tool_selection.jamal_data import load_eval_file
 from tool_selection.retrievers import (
     BM25_K1,
     QUERY_PREFIX,
+    BGEEmbedder,
     BM25Index,
     CatalogRetriever,
     catalog_sha256,
@@ -175,6 +177,35 @@ class RetrievalRankingTest(unittest.TestCase):
         self.assertAlmostEqual(pooled[0][1], 2 ** -0.5)
         self.assertEqual(pooled[1], [0.0, 0.0])
 
+    def test_long_embedding_keeps_the_tail_and_returns_one_vector_per_input(self):
+        import torch
+        from tokenizers import Tokenizer
+        from tokenizers.models import WordPiece
+        from tokenizers.pre_tokenizers import Whitespace
+        from tokenizers.processors import BertProcessing
+        from transformers import PreTrainedTokenizerFast
+
+        class Model:
+            def __call__(self, input_ids, **_inputs):
+                if input_ids.shape[1] > 6:
+                    raise ValueError("model position limit exceeded")
+                hidden = torch.stack((input_ids == 5, input_ids == 6), dim=-1)
+                return SimpleNamespace(last_hidden_state=hidden)
+
+        vocab = {token: i for i, token in enumerate("[PAD] [UNK] [CLS] [SEP] [MASK] head tail".split())}
+        tokenizer = Tokenizer(WordPiece(vocab, unk_token="[UNK]"))
+        tokenizer.pre_tokenizer = Whitespace()
+        tokenizer.post_processor = BertProcessing(("[SEP]", vocab["[SEP]"]), ("[CLS]", vocab["[CLS]"]))
+        embedder = BGEEmbedder.__new__(BGEEmbedder)
+        embedder.tokenizer = PreTrainedTokenizerFast(tokenizer_object=tokenizer, pad_token="[PAD]")
+        embedder.torch, embedder.model, embedder.device = torch, Model(), "cpu"
+        embedder.max_tokens = 6
+        short, long = embedder.embed(["head", "head head head head tail tail"])
+        self.assertEqual(short, [1.0, 0.0])
+        self.assertGreater(long[0], 0)
+        self.assertGreater(long[1], 0)
+        self.assertAlmostEqual(math.hypot(*long), 1.0, places=6)
+
     def test_embedding_prefix_cache_and_disk_reload(self):
         tools = [
             _tool("forecast_tool", "weather report"),
@@ -200,12 +231,20 @@ class RetrievalRankingTest(unittest.TestCase):
             reloaded = _RecordingEmbedder()
             warm = CatalogRetriever("embedding", cache, reloaded).score(tools, "weather")
             [cache_file] = cache.glob("*.json")
-            self.assertNotIn("index_seconds", json.loads(cache_file.read_text()))
+            cached = json.loads(cache_file.read_text())
+            self.assertNotIn("index_seconds", cached)
+            reloaded.max_tokens = 256
+            changed_window = CatalogRetriever("embedding", cache, reloaded).score(tools, "weather")
+            self.assertEqual(changed_window.cache_status, "miss")
+            cached["max_tokens"] = 256
+            cache_file.write_text(json.dumps(cached))
+            with self.assertRaisesRegex(RuntimeError, "different window settings"):
+                CatalogRetriever("embedding", cache, _RecordingEmbedder()).score(tools, "weather")
         self.assertEqual(warm.cache_status, "disk")
         self.assertEqual(warm.scores, first.scores)
         self.assertIsNone(warm.index_seconds)
         self.assertIsNotNone(warm.cache_read_seconds)
-        self.assertEqual(reloaded.calls, [[QUERY_PREFIX + "weather"]])
+        self.assertEqual(reloaded.calls[0], [QUERY_PREFIX + "weather"])
         self.assertGreater(warm.cache_bytes, 0)
 
 

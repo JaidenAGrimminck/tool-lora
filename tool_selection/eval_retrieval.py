@@ -38,6 +38,7 @@ from tool_selection.retrievers import (
     BM25_K1,
     DOCUMENT_VERSION,
     EMBEDDING_MODEL,
+    EMBEDDING_OVERFLOW,
     POOLING,
     QUERY_PREFIX,
     RECALL_KS,
@@ -485,6 +486,7 @@ def build_manifest(
     example_internalized_catalog: str | None,
     example_tool_document: str | None,
     started_at_utc: str,
+    embedding_window_tokens: int | None = None,
 ) -> dict[str, Any]:
     root = Path(__file__).resolve().parents[1]
     return {
@@ -499,6 +501,8 @@ def build_manifest(
         "embedding_model": embedding_model,
         "embedding_revision": embedding_revision,
         "embedding_pooling": POOLING if retriever == "embedding" else None,
+        "embedding_overflow_policy": EMBEDDING_OVERFLOW if retriever == "embedding" else None,
+        "embedding_window_tokens": embedding_window_tokens,
         "embedding_query_prefix": QUERY_PREFIX if retriever == "embedding" else None,
         "bm25_k1": BM25_K1 if retriever == "bm25" else None,
         "bm25_b": BM25_B if retriever == "bm25" else None,
@@ -850,6 +854,7 @@ def main(argv: list[str] | None = None) -> None:
         retrieval_device=retrieval_device,
         embedding_model=embedder.model_id if embedder is not None else None,
         embedding_revision=getattr(embedder, "revision", None),
+        embedding_window_tokens=getattr(embedder, "max_tokens", None),
         base_model=base_model,
         checkpoint=None if args.checkpoint is None else str(args.checkpoint),
         attn_implementation=attn,

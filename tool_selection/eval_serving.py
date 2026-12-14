@@ -66,14 +66,14 @@ def main() -> None:
     total = sum(len(recs) for recs in datasets.values())
     print(f"Loaded {total} records across {len(datasets)} files. Loading model...", flush=True)
 
-    load_started = time.perf_counter()
-    runner = AdapterRunner(args.checkpoint, args.seed, not args.no_flash_attn)
-    print(f"Model loaded in {fmt(time.perf_counter() - load_started)}. Starting eval.\n", flush=True)
-
     tag = args.tag or args.checkpoint.parent.name
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_dir = args.output_root / f"{timestamp}_{tag}"
-    run_dir.mkdir(parents=True, exist_ok=True)
+    run_dir.mkdir(parents=True, exist_ok=False)
+
+    load_started = time.perf_counter()
+    runner = AdapterRunner(args.checkpoint, args.seed, not args.no_flash_attn)
+    print(f"Model loaded in {fmt(time.perf_counter() - load_started)}. Starting eval.\n", flush=True)
 
     all_rows: list[dict[str, Any]] = []
     per_file: dict[str, dict[str, Any]] = {}

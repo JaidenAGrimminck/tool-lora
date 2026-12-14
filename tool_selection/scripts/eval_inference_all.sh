@@ -7,8 +7,6 @@
 #SBATCH --cpus-per-task=32
 #SBATCH --time=02:00:00
 #SBATCH --output=eval-inference-%j.out
-#SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=trashgimmulosmani@gmail.com
 
 # Inference-only eval jobs on the checkpoints you already have (no training).
 # Prints live progress + ETA so you can gauge total runtime within the first minute.
@@ -17,6 +15,8 @@
 #   export HF_HOME=$PSCRATCH/huggingface
 #   cd $PSCRATCH/tool-lora && source .venv/bin/activate
 #   python -m tool_selection.eval_retention --download --datasets arc_challenge
+
+set -euo pipefail
 
 export HF_HOME=$PSCRATCH/huggingface
 export HF_HUB_OFFLINE=1
@@ -37,7 +37,7 @@ python -u -m tool_selection.eval_serving \
   --data-dir "$DATA" \
   --output-root tool_selection/results/serving/
 
-echo "############ [2/2] RETENTION SWEEP (10 checkpoints x 3 datasets) : $(date) ############"
+echo "############ [2/2] RETENTION SWEEP (ARC-Challenge) : $(date) ############"
 python -u -m tool_selection.eval_retention \
   --checkpoint-glob "$GLOB" \
   --data-dir "$DATA" \

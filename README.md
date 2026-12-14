@@ -14,6 +14,44 @@ adapters to select tools accurately, and how much serving cost do they save comp
 with putting the catalog in the prompt?** The task is tool *selection* only — pick the
 right tool for a query; calling it is out of scope.
 
+## Start here for the submission
+
+Clone the submitted code bundle, which includes the pinned Farhan branches:
+
+```bash
+git clone -b main /path/to/tool-lora-submission-code.bundle tool-lora-submission
+cd tool-lora-submission
+git bundle verify /path/to/tool-lora-submission-code.bundle
+```
+
+Run these checks from the checkout root with Python 3.10 or newer. They use only
+the standard library and the committed test fixtures:
+
+```bash
+python3 -S -B -m unittest \
+  tool_selection.tests.test_pinned_dataset \
+  tool_selection.tests.test_constrained_selection \
+  tool_selection.tests.test_schema_prompts \
+  tool_selection.tests.test_scoring \
+  tool_selection.tests.test_setup1 \
+  tool_selection.tests.test_setup2
+```
+
+For the full CPU suite, use an environment with PyTorch, PyArrow, Transformers and
+Tokenizers. Run `python3 -B -m unittest discover -s tool_selection/tests`. The full
+suite does not download model weights or require a GPU. The [Perlmutter setup
+below](#running-on-perlmutter) is for Linux with CUDA; its locked GPU dependencies
+are not the macOS CPU test environment.
+
+The separate `tool-lora-poster-final-20261206.zip` contains the older analysis,
+figures and run archives. Extract it into its own directory and follow
+`poster_analysis/README.md` there to regenerate the figures with Python 3.12+,
+NumPy and Matplotlib. It does not contain Farhan's 7,000-update predictions. See
+[PROJECT_STATUS.md](PROJECT_STATUS.md) for the comparison and the
+[reproducibility record](docs/FARHAN_7000_REPRODUCIBILITY.md) for the checkpoint
+digest and archive checksums. The supplemental vLLM, serving and retention
+launchers are separate from the poster analysis.
+
 ## The four setups
 
 All setups use the same base model, `google/gemma-2-2b-it`, and the same evaluation data.
@@ -114,11 +152,17 @@ original FlashAttention sweep is a separate experiment. See the
 
 ## Running on Perlmutter
 
-One-time setup on a login node, from `$PSCRATCH`:
+The following is the Linux/CUDA setup for Perlmutter model replay. It requires
+access to the course dataset on CFS and to gated Gemma weights. Use only trusted
+checkpoints; the legacy D2L loader deserializes Python objects. Check the
+published SHA-256 before loading archived weights.
+
+One-time setup on a login node, from `$PSCRATCH` (use your existing checkout if
+you cloned the bundle):
 
 ```bash
 git clone git@github.com:JaidenAGrimminck/tool-lora.git && cd tool-lora
-uv venv --python 3.10 --seed && uv sync --frozen
+uv venv --python 3.10 --seed && uv sync --frozen --python 3.10
 uv pip install tokenizers==0.21.0
 uv pip install 'https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/flash_attn-2.7.4.post1+cu12torch2.6cxx11abiFALSE-cp310-cp310-linux_x86_64.whl'
 uv pip install flashinfer-python==0.2.2 --index-url https://flashinfer.ai/whl/cu124/torch2.6

@@ -7,8 +7,6 @@
 #SBATCH --cpus-per-task=32
 #SBATCH --time=01:00:00
 #SBATCH --output=eval-retention-%j.out
-#SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=trashgimmulosmani@gmail.com
 
 # QLoRA-style capability-retention sweep: base Gemma (measured once) vs each
 # checkpoint's hypernetwork-generated adapter, on 100 ARC-Challenge questions.
@@ -17,6 +15,8 @@
 #   export HF_HOME=$PSCRATCH/huggingface
 #   cd $PSCRATCH/tool-lora && source .venv/bin/activate
 #   python -m tool_selection.eval_retention --download --datasets arc_challenge
+
+set -euo pipefail
 
 export HF_HOME=$PSCRATCH/huggingface
 export HF_HUB_OFFLINE=1

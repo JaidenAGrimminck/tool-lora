@@ -118,8 +118,10 @@ uv run python -m tool_selection.prepare_bfcl \
 
 ## Later comparisons
 
-`experiment_registry.json` reserves the four proposal setups. All four must keep the
-dataset, seed, query wording, scoring, and catalog ordering fixed. Only catalog delivery
+`experiment_registry.json` lists the four proposal setups and their current
+status. See [PROJECT_STATUS.md](../PROJECT_STATUS.md) for the two training
+trajectories. Matched comparisons keep the dataset, seed, query wording, scoring
+and catalog ordering fixed. Only catalog delivery
 or the assigned hypernetwork training configuration should change. Catalog-size sweeps
 should be added as a separate experiment axis rather than silently modifying this
 baseline.

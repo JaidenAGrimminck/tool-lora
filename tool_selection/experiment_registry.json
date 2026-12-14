@@ -25,13 +25,13 @@
     {
       "id": "setup_3_further_trained_nemotron_toucan",
       "owner": "Jimmy",
-      "status": "interface_reserved",
+      "status": "reported_7000_checkpoint_only",
       "catalog_delivery": "further_trained_hypernetwork_lora"
     },
     {
       "id": "setup_4_reduced_training",
       "owner": "Farhan",
-      "status": "interface_reserved",
+      "status": "archived_original_checkpoint_sweep",
       "catalog_delivery": "reduced_training_hypernetwork_lora"
     }
   ],

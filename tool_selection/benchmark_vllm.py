@@ -3,9 +3,9 @@
 Measures TTFT and TPOT under vLLM's real serving engine (PagedAttention +
 continuous batching), across catalog sizes, on the same model.
 
-Latency depends on the adapter's SHAPE (rank + target modules), not its values,
-so this attaches a shape-correct rank-8 down_proj LoRA for the D2L condition. The
-numbers are the D2L serving latency; accuracy comes from the HF eval, not here.
+The query-only condition uses a synthetic down_proj LoRA with the requested
+rank. It measures inference with that adapter attached; it does not generate an
+adapter or measure tool-selection accuracy.
 
     python -u -m tool_selection.benchmark_vllm \
         --model google/gemma-2-2b-it \
@@ -18,7 +18,8 @@ Smoke test first:
 
 VALIDATE ON-NODE: (1) vLLM loads a Gemma-2 LoRA, (2) RequestOutput.metrics is
 populated (TTFT/TPOT). If metrics come back None, bump vLLM or set the env
-flag noted below; the script falls back to total-latency-only and warns.
+flag noted below. Batch wall time divided by completed requests is reported
+separately and is not individual request latency.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ import argparse
 import csv
 import json
 import statistics
+import tempfile
 import time
 from pathlib import Path
 
@@ -38,13 +40,8 @@ CONDITION = "hard_named"  # which eval files to draw catalogs/queries from
 
 
 def build_latency_lora(model: str, rank: int, out_dir: Path) -> Path:
-    """Write a shape-correct rank-`rank` down_proj LoRA PEFT adapter (zero-init B).
-
-    Identical shape to the hypernetwork's generated adapter, so serving latency
-    matches. Values are zero (B), which does not affect latency.
-    """
-    if (out_dir / "adapter_config.json").is_file():
-        return out_dir
+    """Write a synthetic rank-`rank` down_proj LoRA into a fresh directory."""
+    out_dir.mkdir(parents=True, exist_ok=False)
     import torch
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM
@@ -52,7 +49,6 @@ def build_latency_lora(model: str, rank: int, out_dir: Path) -> Path:
     base = AutoModelForCausalLM.from_pretrained(model, torch_dtype=torch.bfloat16)
     cfg = LoraConfig(r=rank, lora_alpha=rank, target_modules=["down_proj"], task_type="CAUSAL_LM")
     peft_model = get_peft_model(base, cfg)
-    out_dir.mkdir(parents=True, exist_ok=True)
     peft_model.save_pretrained(str(out_dir))
     del peft_model, base
     print(f"wrote shape-correct LoRA (r={rank}, down_proj) to {out_dir}", flush=True)
@@ -105,9 +101,24 @@ def main() -> None:
     p.add_argument("--rank", type=int, default=8, help="LoRA rank (match the D2L adapter)")
     p.add_argument("--max-new-tokens", type=int, default=16)
     p.add_argument("--max-model-len", type=int, default=8192)
-    p.add_argument("--lora-dir", type=Path, default=Path("tool_selection/results/vllm/latency_lora"))
-    p.add_argument("--out", type=Path, default=Path("tool_selection/results/vllm/vllm_serving.csv"))
+    p.add_argument("--lora-dir", type=Path, help="fresh adapter directory (default: next to the CSV)")
+    p.add_argument("--out", type=Path, help="new CSV path (default: in a fresh run directory)")
     args = p.parse_args()
+    if args.num_prompts < 1 or args.rank < 1:
+        p.error("--num-prompts and --rank must be positive")
+
+    if args.out is None:
+        root = Path("tool_selection/results/vllm")
+        root.mkdir(parents=True, exist_ok=True)
+        args.out = Path(tempfile.mkdtemp(prefix="run-", dir=root)) / "vllm_serving.csv"
+    metadata = args.out.with_name("vllm_meta.json")
+    adapter_dir = args.lora_dir or args.out.with_name("latency_lora")
+    destinations = (args.out, metadata, adapter_dir)
+    if len({path.resolve() for path in destinations}) != len(destinations):
+        p.error("CSV, metadata and adapter paths must be distinct")
+    for path in destinations:
+        if path.exists() or path.is_symlink():
+            p.error(f"refusing to overwrite existing benchmark output: {path}")
 
     from vllm import LLM, SamplingParams
     from vllm.lora.request import LoRARequest
@@ -117,7 +128,7 @@ def main() -> None:
     # Repo tokenizer loads the custom chat template that supports the (empty) system
     # turn, matching the HF eval prompt format exactly. The stock Gemma template rejects it.
     tokenizer = get_tokenizer(args.model)
-    lora_path = build_latency_lora(args.model, args.rank, args.lora_dir)
+    lora_path = build_latency_lora(args.model, args.rank, adapter_dir)
 
     print("Loading vLLM engine (enable_lora=True)...", flush=True)
     llm = LLM(model=args.model, enable_lora=True, max_lora_rank=max(16, args.rank),
@@ -148,7 +159,7 @@ def main() -> None:
         ic = request_latencies(ic_out)
         qo = request_latencies(qo_out)
         if not warned and all(r["ttft_ms"] is None for r in ic):
-            print("WARNING: RequestOutput.metrics unavailable; reporting per-request wall time only.", flush=True)
+            print("WARNING: RequestOutput.metrics unavailable; wall columns are batch time divided by completed requests.", flush=True)
             warned = True
 
         row = {
@@ -164,14 +175,18 @@ def main() -> None:
         print(f"[size {size}] in-context TTFT={row['incontext_ttft_ms']} "
               f"D2L TTFT={row['d2l_ttft_ms']} (ms)", flush=True)
 
-    with args.out.open("w", newline="") as f:
+    with args.out.open("x", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(results[0].keys()))
         w.writeheader()
         w.writerows(results)
-    (args.out.parent / "vllm_meta.json").write_text(json.dumps({
-        "model": args.model, "rank": args.rank, "num_prompts": args.num_prompts,
-        "condition": CONDITION, "vllm_note": "latency uses shape-correct LoRA; accuracy from HF eval",
-    }, indent=2) + "\n")
+    with metadata.open("x", encoding="utf-8") as f:
+        json.dump({
+            "model": args.model, "rank": args.rank, "num_prompts": args.num_prompts,
+            "condition": CONDITION,
+            "vllm_note": "synthetic LoRA; adapter generation and accuracy are not measured",
+            "wall_ms_per_req": "batch wall time divided by completed requests, not request latency",
+        }, f, indent=2)
+        f.write("\n")
 
     print(f"\n{'size':>6}{'inctx_ttft':>12}{'d2l_ttft':>10}{'inctx_wall':>12}{'d2l_wall':>10}  (ms)")
     for r in results:
@@ -179,7 +194,7 @@ def main() -> None:
               f"{r['incontext_wall_ms_per_req']:>12}{r['d2l_wall_ms_per_req']:>10}")
     if all(r["incontext_ttft_ms"] is None for r in results):
         print("\n(TTFT is None -> set VLLM_USE_V1=0 to get per-request metrics; "
-              "wall-ms-per-req columns are still valid.)")
+              "wall columns are batch time divided by completed requests.)")
     print(f"\nResults: {args.out}")
 
 

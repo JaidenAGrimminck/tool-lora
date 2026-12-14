@@ -30,6 +30,7 @@ EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 POOLING = "mean_attention_mask_l2"
 EMBEDDING_MAX_TOKENS = 512
+EMBEDDING_OVERFLOW = "nonoverlapping_windows_length_weighted_l2_v1"
 
 
 def tokenize(text: str) -> list[str]:
@@ -181,6 +182,8 @@ class BGEEmbedder:
                 f"failed to load embedding model {model_name}. Refusing to substitute "
                 "another model. Download it where the network is available and leave .venv unchanged."
             ) from exc
+        if not tokenizer.is_fast:
+            raise RuntimeError("embedding windows require a fast tokenizer")
         model.eval()
         model.to(device)
         self.torch = torch
@@ -190,25 +193,37 @@ class BGEEmbedder:
         self.model_id = model_name
         self.revision = getattr(model.config, "_commit_hash", None)
         limit = getattr(tokenizer, "model_max_length", EMBEDDING_MAX_TOKENS)
-        if not isinstance(limit, int) or limit > 100_000:
+        if not isinstance(limit, int) or not 0 < limit <= 100_000:
             limit = EMBEDDING_MAX_TOKENS
-        self.max_tokens = limit
+        model_limit = getattr(model.config, "max_position_embeddings", None)
+        self.max_tokens = min(limit, model_limit) if isinstance(model_limit, int) and model_limit > 0 else limit
+        if self.max_tokens <= tokenizer.num_special_tokens_to_add(pair=False):
+            raise RuntimeError("embedding window has no room for text tokens")
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         if not texts:
             return []
-        for text in texts:
-            token_ids = self.tokenizer.encode(text, add_special_tokens=True, truncation=False)
-            if len(token_ids) > self.max_tokens:
-                raise RuntimeError(
-                    f"embedding input has {len(token_ids)} tokens, over the limit "
-                    f"{self.max_tokens}; refusing to truncate"
-                )
-        batch = self.tokenizer(texts, padding=True, truncation=False, return_tensors="pt")
-        batch = {key: value.to(self.device) for key, value in batch.items()}
+        # Ask for all overflow windows so the tokenizer keeps every content token.
+        batch = self.tokenizer(
+            texts, padding=True, truncation=True, max_length=self.max_tokens,
+            return_overflowing_tokens=True, return_tensors="pt",
+        )
+        owners = batch.pop("overflow_to_sample_mapping")
+        weights = batch["attention_mask"].sum(dim=1)
+        batch_size = 32
         with self.torch.inference_mode():
-            hidden = self.model(**batch).last_hidden_state
-            return mean_pool_embeddings(hidden, batch["attention_mask"]).cpu().tolist()
+            parts = []
+            for start in range(0, len(owners), batch_size):
+                windows = {key: value[start:start + batch_size].to(self.device)
+                           for key, value in batch.items()}
+                hidden = self.model(**windows).last_hidden_state
+                parts.append(mean_pool_embeddings(hidden, windows["attention_mask"]).cpu())
+            vectors = self.torch.cat(parts)
+            if len(owners) == len(texts):
+                return vectors.tolist()
+            pooled = vectors.new_zeros((len(texts), vectors.shape[1]))
+            pooled.index_add_(0, owners, vectors * weights[:, None])
+            return self.torch.nn.functional.normalize(pooled, dim=1).tolist()
 
 
 @dataclass(frozen=True)
@@ -284,7 +299,9 @@ class CatalogRetriever:
                 raise RuntimeError("embedder is missing model_id")
             revision = getattr(self.embedder, "revision", None) or ""
             device = getattr(self.embedder, "device", "")
-            payload = "\n".join((str(model_id), str(revision), str(device), POOLING, catalog_key))
+            max_tokens = getattr(self.embedder, "max_tokens", None)
+            payload = "\n".join((str(model_id), str(revision), str(device), POOLING,
+                                 EMBEDDING_OVERFLOW, str(max_tokens), catalog_key))
         return hashlib.sha256(f"{CACHE_VERSION}\n{DOCUMENT_VERSION}\n{payload}".encode()).hexdigest()
 
     def _path(self, file_key: str) -> Path:
@@ -319,6 +336,8 @@ class CatalogRetriever:
                 "format": f"embedding_cache_v{CACHE_VERSION}",
                 "document_version": DOCUMENT_VERSION,
                 "pooling": POOLING,
+                "overflow_policy": EMBEDDING_OVERFLOW,
+                "max_tokens": getattr(self.embedder, "max_tokens", None),
                 "model_id": self.embedder.model_id,
                 "revision": getattr(self.embedder, "revision", None),
                 "device": getattr(self.embedder, "device", None),
@@ -357,6 +376,9 @@ class CatalogRetriever:
             return {"index": BM25Index.from_payload(payload)}, len(data)
         if payload.get("format") != f"embedding_cache_v{CACHE_VERSION}" or payload.get("pooling") != POOLING:
             raise RuntimeError(f"unexpected embedding cache format: {path}")
+        if (payload.get("overflow_policy") != EMBEDDING_OVERFLOW
+            or payload.get("max_tokens") != getattr(self.embedder, "max_tokens", None)):
+            raise RuntimeError(f"embedding cache was built with different window settings: {path}")
         revision = getattr(self.embedder, "revision", None)
         if (payload.get("model_id") != self.embedder.model_id or payload.get("revision") != revision
             or payload.get("device") != getattr(self.embedder, "device", None)):
