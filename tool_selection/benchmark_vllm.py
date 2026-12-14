@@ -109,11 +109,14 @@ def main() -> None:
     p.add_argument("--out", type=Path, default=Path("tool_selection/results/vllm/vllm_serving.csv"))
     args = p.parse_args()
 
-    from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
     from vllm.lora.request import LoRARequest
 
-    tokenizer = AutoTokenizer.from_pretrained(args.model)
+    from ctx_to_lora.model_loading import get_tokenizer
+
+    # Repo tokenizer loads the custom chat template that supports the (empty) system
+    # turn, matching the HF eval prompt format exactly. The stock Gemma template rejects it.
+    tokenizer = get_tokenizer(args.model)
     lora_path = build_latency_lora(args.model, args.rank, args.lora_dir)
 
     print("Loading vLLM engine (enable_lora=True)...", flush=True)
