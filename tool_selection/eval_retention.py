@@ -178,14 +178,17 @@ class RetentionRunner:
         from transformers import LogitsProcessorList
 
         torch = self.torch
+        user_prompt = render_mcq_prompt(item)
         chat = [
             {"role": "system", "content": ""},
-            {"role": "user", "content": render_mcq_prompt(item)},
+            {"role": "user", "content": user_prompt},
         ]
         input_ids = self.tokenizer.apply_chat_template(
             chat, add_generation_prompt=True, add_special_tokens=False, return_tensors="pt"
         ).to(self.model.device)
         prompt_tokens = int(input_ids.shape[-1])
+        # Exact text the model saw, including chat-template and special tokens.
+        full_prompt = self.tokenizer.decode(input_ids[0], skip_special_tokens=False)
 
         with torch.inference_mode():
             outputs = self.model.generate(
@@ -199,18 +202,40 @@ class RetentionRunner:
             )
         gen_id = int(outputs[0, prompt_tokens])
         predicted_idx = self.letter_ids.index(gen_id) if gen_id in self.letter_ids else -1
+        answer_idx = item["answer_idx"]
         return {
-            "question": item["question"][:200],
-            "answer_idx": item["answer_idx"],
+            "question": item["question"],
+            "options": item["options"],
+            "answer_idx": answer_idx,
+            "answer_letter": LETTERS[answer_idx],
             "predicted_idx": predicted_idx,
-            "correct": predicted_idx == item["answer_idx"],
+            "predicted_letter": LETTERS[predicted_idx] if predicted_idx >= 0 else None,
+            "correct": predicted_idx == answer_idx,
+            "user_prompt": user_prompt,
+            "full_prompt": full_prompt,
+            "prompt_tokens": prompt_tokens,
         }
 
 
-def run_condition(runner: RetentionRunner, items_by_ds: dict[str, list]) -> dict[str, Any]:
+def run_condition(runner: RetentionRunner, items_by_ds: dict[str, list],
+                  label: str = "", progress_every: int = 25) -> dict[str, Any]:
     out = {}
+    total = sum(len(v) for v in items_by_ds.values())
+    done = 0
+    started = time.perf_counter()
     for ds_name, items in items_by_ds.items():
-        rows = [runner.answer(it) for it in items]
+        rows = []
+        for it in items:
+            rows.append(runner.answer(it))
+            done += 1
+            if done % progress_every == 0 or done == total:
+                elapsed = time.perf_counter() - started
+                rate = done / elapsed if elapsed else 0.0
+                eta = (total - done) / rate if rate else 0.0
+                h, rem = divmod(int(eta), 3600)
+                m, s = divmod(rem, 60)
+                print(f"  [{label} {done}/{total}] {ds_name} | {rate:.2f} q/s "
+                      f"| ETA {h:d}:{m:02d}:{s:02d}", flush=True)
         correct = sum(r["correct"] for r in rows)
         out[ds_name] = {"n": len(rows), "correct": correct, "accuracy": correct / len(rows), "rows": rows}
     return out
@@ -320,7 +345,7 @@ def main() -> None:
             "per_dataset": per_dataset,
             "adapted_overall": overall(adapted),
             "retention_delta_overall": overall(adapted) - base_overall,
-            "_adapted_rows": adapted,  # kept for the per-question CSV; stripped from JSON
+            "_adapted_rows": adapted,  # kept for the per-question JSONL; stripped from JSON
         })
 
     # Report.
@@ -365,6 +390,28 @@ def main() -> None:
                 w.writerow([c["step"], c["checkpoint"], name,
                             d["base_accuracy"], d["adapted_accuracy"], d["retention_delta"]])
 
+    # Per-question records: one JSON object per question, for the BASE condition
+    # and every checkpoint's ADAPTED condition. Each record carries the full
+    # prompt fed to the model (chat-templated + special tokens), the rendered
+    # user prompt, the model's prediction, and the ground-truth answer.
+    with (run_dir / "per_question.jsonl").open("w") as f:
+        def _emit(condition: str, step: int, checkpoint: str, cond_result: dict) -> None:
+            for ds_name in args.datasets:
+                for q_index, r in enumerate(cond_result[ds_name]["rows"]):
+                    rec = {
+                        "condition": condition,
+                        "step": step,
+                        "checkpoint": checkpoint,
+                        "dataset": ds_name,
+                        "q_index": q_index,
+                        **r,
+                    }
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+        _emit("base", -1, "BASE", base)
+        for c in per_checkpoint:
+            _emit("adapted", c["step"], c["checkpoint"], c["_adapted_rows"])
+
     # Final table.
     print(f"\n{'step':>8}{'overall_adapted':>18}{'delta_vs_base':>16}")
     print(f"{'BASE':>8}{base_overall:>18.3f}{0.0:>16.3f}")
@@ -372,6 +419,7 @@ def main() -> None:
         print(f"{c['step']:>8}{c['adapted_overall']:>18.3f}{c['retention_delta_overall']:>+16.3f}")
     print(f"\nBase overall: {base_overall:.3f}  (reference)")
     print(f"Results: {run_dir}")
+    print(f"Per-question records: {run_dir / 'per_question.jsonl'}")
 
 
 if __name__ == "__main__":
