@@ -13,8 +13,7 @@ The task is to select one tool; we did not generate arguments or execute calls.
 **What we found:** Additional training improved query-only D2L in the observed
 runs. When short descriptions were available in the prompt, plain Gemma was more
 accurate than the adapted model. Cached BGE retrieval and CLEF-Flash also scored
-higher than the tested D2L configurations. We did not establish a serving speedup
-from reusing generated adapters.
+higher than the tested D2L configurations.
 
 ## Evaluation and results
 
