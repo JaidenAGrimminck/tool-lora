@@ -16,7 +16,7 @@
 # Datasets for the retention job must be prefetched ONCE on a login node first:
 #   export HF_HOME=$PSCRATCH/huggingface
 #   cd $PSCRATCH/tool-lora && source .venv/bin/activate
-#   python -m tool_selection.eval_retention --download --datasets arc_challenge mmlu hellaswag
+#   python -m tool_selection.eval_retention --download --datasets arc_challenge
 
 export HF_HOME=$PSCRATCH/huggingface
 export HF_HUB_OFFLINE=1
@@ -42,7 +42,7 @@ python -u -m tool_selection.eval_retention \
   --checkpoint-glob "$GLOB" \
   --data-dir "$DATA" \
   --catalog-file hard_named_24_tools.jsonl \
-  --datasets arc_challenge mmlu hellaswag \
+  --datasets arc_challenge \
   --n 100 \
   --output-root tool_selection/results/retention/
 
