@@ -73,7 +73,7 @@ prompt-catalog and released D2L baselines.
 
 ## Reproduce the archived analysis
 
-The submission has two research artifacts alongside the poster PDF:
+The submission has two research artifacts alongside the [poster PDF](docs/poster.pdf):
 
 - **`tool-lora-submission-code.bundle`**: source, test fixtures and five pinned
   Farhan branches. From a directory containing the bundle:
