@@ -1,7 +1,8 @@
 # Project context — Tool LoRA (CS5470)
 
-Running log of what has been done, decisions made, and what comes next.
-Read this first when picking up the project.
+**Historical midpoint notes (November 2026).** The statuses and next steps below
+describe the project after setups 1 and 2. See the [final evidence index](../PROJECT_STATUS.md)
+for the completed training, serving and retention experiments.
 
 ## Goal
 Train the Doc-to-LoRA (D2L) hypernetwork so the LoRA adapters it generates from a

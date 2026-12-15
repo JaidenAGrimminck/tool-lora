@@ -1,5 +1,7 @@
 # Tool LoRA: Efficient hypernetwork training for compiled tool adapters
 
+**[View the poster (PDF)](docs/poster.pdf) · [Trace the results](PROJECT_STATUS.md) · [Reproduce the analysis](#reproduce-the-archived-analysis)**
+
 **Cornell CS 5470, Fall 2026 · Team 1:** Anant Gupta, Jaiden Grimminck,
 Jimmy Mulosmani, and Farhan Mashrur. **Advisor:** Jamal Hashim.
 
@@ -10,10 +12,12 @@ for a frozen Gemma 2 2B IT model. We continued training on filtered Nemotron and
 TOUCAN examples using tool-name cross-entropy and LoRA factor regularization.
 The task is to select one tool; we did not generate arguments or execute calls.
 
-**What we found:** Additional training improved query-only D2L in the observed
-runs. When short descriptions were available in the prompt, plain Gemma was more
-accurate than the adapted model. Cached BGE retrieval and CLEF-Flash also scored
-higher than the tested D2L configurations.
+**What we found:** At 4,000 updates, Jimmy’s model retained 88.8% of its observed
+5,000-update accuracy gain using 20.3% less estimated training time. Plain Gemma
+with short descriptions selected the right tool 89.81% of the time, versus
+50.06% for Farhan’s adapted model with the same prompt budget. Caching BGE’s
+catalog embeddings cut median CPU retrieval time from 545.9 ms to 25.6 ms
+with identical rankings.
 
 ## Evaluation and results
 
@@ -73,26 +77,21 @@ prompt-catalog and released D2L baselines.
 
 ## Reproduce the archived analysis
 
-The submission has two research artifacts alongside the [poster PDF](docs/poster.pdf):
+**In the repository:** Browse the [findings](poster_analysis/findings.md),
+[figure set](poster_analysis/final_figures/), and [run provenance](poster_analysis/results/poster_provenance.json).
+The repository includes the analysis code and its outputs. The course submission
+ZIP additionally contains the eight raw input archives needed to regenerate them.
 
-- **`tool-lora-submission-code.bundle`**: source, test fixtures and five pinned
-  Farhan branches. From a directory containing the bundle:
+**In the offline ZIP:** Extract `tool-lora-submission.zip` into an empty directory
+and open this README. From the directory containing it, verify the files **before**
+regenerating outputs: `shasum -a 256 -c SHA256SUMS` (Linux: `sha256sum -c SHA256SUMS`).
+Then follow the [six analysis commands](poster_analysis/README.md#reproduce-locally)
+using Python 3.12+ with NumPy and Matplotlib installed. They validate 17,600
+sweep predictions across eleven checkpoints and regenerate five figures. No
+network, GPU, Git clone, or course storage is needed for this replay.
 
-  ```bash
-  git clone -b main ./tool-lora-submission-code.bundle tool-lora-submission
-  git -C tool-lora-submission bundle verify ../tool-lora-submission-code.bundle
-  ```
-
-- **`tool-lora-poster-final-20261206.zip`**: analysis code, figures, manifests
-  and archived predictions. Extract it into a fresh directory. From that directory
-  follow `poster_analysis/README.md` to regenerate the tables and figures with
-  Python 3.12+, NumPy and Matplotlib. Start with `poster_analysis/findings.md` for
-  the evidence and `poster_analysis/results/poster_provenance.json` for run IDs
-  and measurement scopes. No model download, training or GPU is needed. The
-  archive does not include predictions from Farhan's reported 7,000-update run.
-
-From the code checkout, these checks work with Python 3.10+ and the standard
-library only:
+**Quick check in either format:** These 22 evaluator tests need only Python 3.10+
+and the standard library:
 
 ```bash
 python3 -S -B -m unittest \
@@ -106,6 +105,14 @@ python3 -S -B -m unittest \
 
 For the full CPU suite, install PyTorch, PyArrow, Transformers and Tokenizers in
 a local environment and run `python3 -B -m unittest discover -s tool_selection/tests`.
+
+**Source history:** The ZIP records the full submission commit in `COMMIT.txt`.
+To inspect the five historical Farhan branches offline, run
+`git clone -b main ./tool-lora-submission-code.bundle /path/to/new-checkout`
+from the extracted directory. To rebuild the ZIP from a full checkout with those
+commits available, run `python3 scripts/package_submission.py /path/to/tool-lora-poster-final-20261206.zip`
+from the repository root on the committed `main` branch. The packager verifies
+the December 6 input and writes to `submission-outputs/<full-commit>/`.
 
 ## Running on Perlmutter
 

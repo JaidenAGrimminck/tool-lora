@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "owner_note": "owner records the original proposal assignment. The final results below name the training trajectory that produced each result; see PROJECT_STATUS.md.",
   "shared_contract": {
     "dataset": "jamal_official_8_files",
     "metric": "exact match on correct_tool, reported per file",
@@ -26,12 +27,14 @@
       "id": "setup_3_further_trained_nemotron_toucan",
       "owner": "Jimmy",
       "status": "reported_7000_checkpoint_only",
+      "result_trajectory": "Farhan: 5000 verified from official predictions; 7000 reported without official predictions or manifest",
       "catalog_delivery": "further_trained_hypernetwork_lora"
     },
     {
       "id": "setup_4_reduced_training",
       "owner": "Farhan",
       "status": "archived_original_checkpoint_sweep",
+      "result_trajectory": "Jimmy: original eleven-checkpoint sweep, verified from official predictions",
       "catalog_delivery": "reduced_training_hypernetwork_lora"
     }
   ],

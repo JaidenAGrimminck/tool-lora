@@ -1,0 +1,16 @@
+scope,examples,newly_correct,newly_incorrect,correct_in_both,incorrect_in_both
+overall,1600,157,141,478,824
+random_anonymous,800,71,44,184,501
+hard_named,800,86,97,294,323
+catalog_4,400,53,48,207,92
+catalog_8,400,41,42,119,198
+catalog_16,400,37,29,84,250
+catalog_24,400,26,22,68,284
+random_anonymous_4,200,35,22,95,48
+random_anonymous_8,200,15,13,47,125
+random_anonymous_16,200,15,7,25,153
+random_anonymous_24,200,6,2,17,175
+hard_named_4,200,18,26,112,44
+hard_named_8,200,26,29,72,73
+hard_named_16,200,22,22,59,97
+hard_named_24,200,20,20,51,109

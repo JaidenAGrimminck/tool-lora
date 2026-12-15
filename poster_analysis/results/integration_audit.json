@@ -1,0 +1,333 @@
+{
+  "missing_source_archives": [],
+  "bge_cold": {
+    "state": "cold",
+    "examples": 1600,
+    "index_catalogs": 1600,
+    "recall_at_8": 0.998125,
+    "p50_ms": 545.8863795502111,
+    "p95_ms": 4981.182600918692,
+    "embedding_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "overflow_policy": "nonoverlapping_windows_length_weighted_l2_v1",
+    "cache_bytes": 176346443,
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "job_id": "62701122"
+  },
+  "farhan_prior_raw_verified": [
+    "parent",
+    "random_control",
+    "single_call"
+  ],
+  "farhan_final_official": {
+    "per_file": [
+      {
+        "file": "random_anonymous_4_tools.jsonl",
+        "examples": 200,
+        "old_correct": 134,
+        "new_correct": 151,
+        "old_accuracy_percent": 67.0,
+        "new_accuracy_percent": 75.5,
+        "change_percentage_points": 8.5,
+        "newly_correct": 24,
+        "newly_wrong": 7
+      },
+      {
+        "file": "random_anonymous_8_tools.jsonl",
+        "examples": 200,
+        "old_correct": 64,
+        "new_correct": 69,
+        "old_accuracy_percent": 32.0,
+        "new_accuracy_percent": 34.5,
+        "change_percentage_points": 2.5,
+        "newly_correct": 21,
+        "newly_wrong": 16
+      },
+      {
+        "file": "random_anonymous_16_tools.jsonl",
+        "examples": 200,
+        "old_correct": 32,
+        "new_correct": 34,
+        "old_accuracy_percent": 16.0,
+        "new_accuracy_percent": 17.0,
+        "change_percentage_points": 1.0,
+        "newly_correct": 8,
+        "newly_wrong": 6
+      },
+      {
+        "file": "random_anonymous_24_tools.jsonl",
+        "examples": 200,
+        "old_correct": 20,
+        "new_correct": 27,
+        "old_accuracy_percent": 10.0,
+        "new_accuracy_percent": 13.5,
+        "change_percentage_points": 3.5,
+        "newly_correct": 11,
+        "newly_wrong": 4
+      },
+      {
+        "file": "hard_named_4_tools.jsonl",
+        "examples": 200,
+        "old_correct": 142,
+        "new_correct": 143,
+        "old_accuracy_percent": 71.0,
+        "new_accuracy_percent": 71.5,
+        "change_percentage_points": 0.5,
+        "newly_correct": 13,
+        "newly_wrong": 12
+      },
+      {
+        "file": "hard_named_8_tools.jsonl",
+        "examples": 200,
+        "old_correct": 106,
+        "new_correct": 104,
+        "old_accuracy_percent": 53.0,
+        "new_accuracy_percent": 52.0,
+        "change_percentage_points": -1.0,
+        "newly_correct": 15,
+        "newly_wrong": 17
+      },
+      {
+        "file": "hard_named_16_tools.jsonl",
+        "examples": 200,
+        "old_correct": 85,
+        "new_correct": 81,
+        "old_accuracy_percent": 42.5,
+        "new_accuracy_percent": 40.5,
+        "change_percentage_points": -2.0,
+        "newly_correct": 15,
+        "newly_wrong": 19
+      },
+      {
+        "file": "hard_named_24_tools.jsonl",
+        "examples": 200,
+        "old_correct": 78,
+        "new_correct": 68,
+        "old_accuracy_percent": 39.0,
+        "new_accuracy_percent": 34.0,
+        "change_percentage_points": -5.0,
+        "newly_correct": 10,
+        "newly_wrong": 20
+      }
+    ],
+    "examples": 1600,
+    "unique_query_clusters": 196,
+    "old_correct": 661,
+    "new_correct": 677,
+    "old_accuracy_percent": 41.3125,
+    "new_accuracy_percent": 42.3125,
+    "change_percentage_points": 1.0,
+    "newly_correct": 117,
+    "newly_wrong": 101,
+    "exploratory_cluster_bootstrap_95_percent_interval_pp": [
+      -1.3059701492537314,
+      3.1565656565656566
+    ],
+    "bootstrap_seed": 5470,
+    "bootstrap_replicates": 2000,
+    "evaluation_prompt_version": "adapter_query_only_v1",
+    "evaluation_git_commit": "0d8dfe78ead94810497b69b2780469f69b0b1510",
+    "caveat": "One final official measurement of checkpoints fixed beforehand using validation. Models have different total training steps; this does not isolate the learning-rate effect. No test-driven training changes. Query-cluster interval is exploratory; no repeated training-seed confirmation.",
+    "scope": "User-authorized final official measurement only; no training, filtering, or model selection from test errors.",
+    "models": {
+      "filtered4500": {
+        "checkpoint": "/global/cfs/cdirs/m4999/farhan-data/farhan-single-call-accuracy/job-62595777/backup-20261204T193646Z/train_outputs/runs/ingle_call_single_call_62595777_f5b745ac/checkpoint-1000/pytorch_model.bin",
+        "sha256": "05d71ebc2fc48530b3e0e9321a4faf14f3ccf29467af81929be61c51bf6bffc9",
+        "total_training_steps": 4500
+      },
+      "filtered5000": {
+        "checkpoint": "/global/cfs/cdirs/m4999/farhan-data/farhan-validation-continuation/job-62627653/backup-20261205T064900Z/checkpoints/filtered/checkpoint-1500/pytorch_model.bin",
+        "sha256": "6bda33e64bb27eed4a40b2db5582403d261ec9d4fed77d6a7a73a9a5de31a49e",
+        "total_training_steps": 5000
+      }
+    },
+    "categories": [
+      {
+        "category": "anonymous",
+        "examples": 800,
+        "old_correct": 250,
+        "new_correct": 281,
+        "old_accuracy_percent": 31.25,
+        "new_accuracy_percent": 35.125,
+        "change_percentage_points": 3.875
+      },
+      {
+        "category": "hard_named",
+        "examples": 800,
+        "old_correct": 411,
+        "new_correct": 396,
+        "old_accuracy_percent": 51.375,
+        "new_accuracy_percent": 49.5,
+        "change_percentage_points": -1.875
+      },
+      {
+        "category": "overall",
+        "examples": 1600,
+        "old_correct": 661,
+        "new_correct": 677,
+        "old_accuracy_percent": 41.3125,
+        "new_accuracy_percent": 42.3125,
+        "change_percentage_points": 1.0
+      }
+    ],
+    "job_id": "62677076",
+    "gpu_hours_elapsed": 1.115677507850859
+  },
+  "farhan_prior_official": {
+    "per_file": [
+      {
+        "file": "random_anonymous_4_tools.jsonl",
+        "examples": 200,
+        "random_control_correct": 129,
+        "single_call_correct": 134,
+        "random_control_accuracy_percent": 64.5,
+        "single_call_accuracy_percent": 67.0,
+        "change_percentage_points": 2.5,
+        "newly_correct": 29,
+        "newly_wrong": 24
+      },
+      {
+        "file": "random_anonymous_8_tools.jsonl",
+        "examples": 200,
+        "random_control_correct": 62,
+        "single_call_correct": 64,
+        "random_control_accuracy_percent": 31.0,
+        "single_call_accuracy_percent": 32.0,
+        "change_percentage_points": 1.0,
+        "newly_correct": 21,
+        "newly_wrong": 19
+      },
+      {
+        "file": "random_anonymous_16_tools.jsonl",
+        "examples": 200,
+        "random_control_correct": 29,
+        "single_call_correct": 32,
+        "random_control_accuracy_percent": 14.5,
+        "single_call_accuracy_percent": 16.0,
+        "change_percentage_points": 1.5,
+        "newly_correct": 10,
+        "newly_wrong": 7
+      },
+      {
+        "file": "random_anonymous_24_tools.jsonl",
+        "examples": 200,
+        "random_control_correct": 25,
+        "single_call_correct": 20,
+        "random_control_accuracy_percent": 12.5,
+        "single_call_accuracy_percent": 10.0,
+        "change_percentage_points": -2.5,
+        "newly_correct": 3,
+        "newly_wrong": 8
+      },
+      {
+        "file": "hard_named_4_tools.jsonl",
+        "examples": 200,
+        "random_control_correct": 137,
+        "single_call_correct": 142,
+        "random_control_accuracy_percent": 68.5,
+        "single_call_accuracy_percent": 71.0,
+        "change_percentage_points": 2.5,
+        "newly_correct": 18,
+        "newly_wrong": 13
+      },
+      {
+        "file": "hard_named_8_tools.jsonl",
+        "examples": 200,
+        "random_control_correct": 92,
+        "single_call_correct": 106,
+        "random_control_accuracy_percent": 46.0,
+        "single_call_accuracy_percent": 53.0,
+        "change_percentage_points": 7.0,
+        "newly_correct": 27,
+        "newly_wrong": 13
+      },
+      {
+        "file": "hard_named_16_tools.jsonl",
+        "examples": 200,
+        "random_control_correct": 67,
+        "single_call_correct": 85,
+        "random_control_accuracy_percent": 33.5,
+        "single_call_accuracy_percent": 42.5,
+        "change_percentage_points": 9.0,
+        "newly_correct": 28,
+        "newly_wrong": 10
+      },
+      {
+        "file": "hard_named_24_tools.jsonl",
+        "examples": 200,
+        "random_control_correct": 59,
+        "single_call_correct": 78,
+        "random_control_accuracy_percent": 29.5,
+        "single_call_accuracy_percent": 39.0,
+        "change_percentage_points": 9.5,
+        "newly_correct": 27,
+        "newly_wrong": 8
+      }
+    ],
+    "examples": 1600,
+    "unique_query_clusters": 196,
+    "random_control_correct": 600,
+    "single_call_correct": 661,
+    "random_control_accuracy_percent": 37.5,
+    "single_call_accuracy_percent": 41.3125,
+    "change_percentage_points": 3.8125,
+    "newly_correct": 163,
+    "newly_wrong": 102,
+    "exploratory_cluster_bootstrap_95_percent_interval_pp": [
+      1.2376237623762376,
+      6.524390243902439
+    ],
+    "bootstrap_seed": 5470,
+    "bootstrap_replicates": 2000,
+    "evaluation_prompt_version": "adapter_query_only_v1",
+    "evaluation_git_commit": "27d24be5eea715f5c25edff79a1eebd64f6ca1c6",
+    "caveat": "One additional-adaptation experiment from an existing 3500-step model. Source-single-call proxy plus quality screens; not proof of pure single-intent labels. Equal steps and matched dataset size do not ensure equal token exposure. Existing validation is name-disjoint, not definition-disjoint. Cluster interval is exploratory.",
+    "job_id": "62595777",
+    "inherited_training_steps": 3500,
+    "matched_additional_step": 1000,
+    "selected_additional_step": 1000,
+    "selected_model": "single_call",
+    "selected_checkpoint": "/pscratch/sd/f/fm454/tool-lora-single-call-accuracy/train_outputs/runs/ingle_call_single_call_62595777_f5b745ac/checkpoint-1000/pytorch_model.bin",
+    "parent_validation_accuracy": 0.3359375,
+    "validation_scores": {
+      "single_call": {
+        "500": 0.265625,
+        "1000": 0.375,
+        "1500": 0.3515625
+      },
+      "random_control": {
+        "500": 0.2890625,
+        "1000": 0.3515625,
+        "1500": 0.3515625
+      }
+    }
+  },
+  "farhan_training_protocol": {
+    "single_call_job": 62595777,
+    "continuation_job": 62627653,
+    "official_pair_job": 62677076,
+    "matched_arm_configs": true,
+    "config_differences": [
+      "logging_dir",
+      "train_ds_names"
+    ],
+    "parent": "/global/cfs/cdirs/m4999/farhan-data/farhan-query-only-pilot/job-62534225/checkpoint-3500/pytorch_model.bin",
+    "parent_sha256": "1717b6f33db5ec7d69374b34ce93a5cec666e9fc7960c19e82ae09552d27229a",
+    "training_config_sources": {
+      "single_call": "/global/cfs/cdirs/m4999/farhan-data/farhan-single-call-accuracy/job-62595777/backup-20261204T193646Z/accuracy_outputs/job-62595777/single_call/config.yaml",
+      "random_control": "/global/cfs/cdirs/m4999/farhan-data/farhan-single-call-accuracy/job-62595777/backup-20261204T193646Z/accuracy_outputs/job-62595777/random_control/config.yaml"
+    },
+    "validation_snapshot_sha256": "a1f361746fc2e471e7123ef057d17b623adfe3b8fd8eb1c8141b0d71907d3f20",
+    "common_logged_lr_steps": 151,
+    "different_logged_lr_at_steps": [],
+    "observed_target": {
+      "target_accuracy": 0.3515625,
+      "first_measured_arm_step": {
+        "single_call": 1000,
+        "random_control": 1000
+      },
+      "note": "Best random score on the matched measured checkpoints. Descriptive, on the 128-example panel.",
+      "filtered_updates_fewer": 0,
+      "filtered_training_loop_seconds_fewer": -40.0
+    }
+  }
+}

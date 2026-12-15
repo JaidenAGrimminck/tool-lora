@@ -1,0 +1,12 @@
+/inputs/*
+!/inputs/jamal_eval_SHA256SUMS
+__pycache__/
+/figures/
+# Working notes from the December 6 poster handoff.
+/head_agent.md
+/missing_information.md
+/poster_text.md
+!/results/
+/results/*
+!/results/*.csv
+!/results/*.json

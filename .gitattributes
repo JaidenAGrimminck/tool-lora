@@ -1,1 +1,4 @@
 *.pdf binary
+# Keep archived CSV bytes and Matplotlib's SVG paths as originally generated.
+poster_analysis/results/*.csv -text whitespace=cr-at-eol
+poster_analysis/final_figures/*.svg -text -whitespace

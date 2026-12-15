@@ -77,14 +77,14 @@ Gemma snapshot in the Hugging Face cache.
   `bf0209174df687b3763d2d7987736b7540d0335b86e9d0b0d847bb341b84bb0e`) contains the
   eleven official evaluations. `setup4-training-provenance-20261206T014618Z.tar.gz`
   (SHA-256 `109ec69e4161e811d141e816803790356865aa35d42a4d53bf70d1d4f1084c21`) covers
-  training job `62315143`. These archives and the existing `poster_analysis/`
-  pipeline are separate from Farhan's trajectory and are not tracked on `main`.
-  The local `tool-lora-poster-final-20261206.zip` (SHA-256
+  training job `62315143`. The [analysis pipeline](../poster_analysis/README.md)
+  is tracked on `main`; its input archives ship in the offline submission ZIP.
+  The original `tool-lora-poster-final-20261206.zip` (SHA-256
   `207e403fc1f23b4b2dcae085a1e82ece082e40ec6f1a09066f0b75d74ee2ca46`) contains the
   pipeline and these older archives; it does not include any 7,000-update predictions.
 
-The GitHub repository is private. Submit the code bundle or confirm that reviewers
-can access the pinned commits. The offline bundle includes `main` and the pinned
+The GitHub repository is private. The code bundle inside the offline submission
+ZIP includes the submission commit on `main` and the pinned
 Farhan branch refs. Clone it with
 `git clone -b main /path/to/tool-lora-submission-code.bundle tool-lora-submission`.
 The CFS evidence and course data require their own access.
@@ -102,7 +102,7 @@ printf '%s  %s\n' 'c2d2457bcea737446be3600d14f8d46f545512c2d939dfacaaf10847194c9
 The recorded digest identifies the file read on Perlmutter. It has not been
 compared with the recovery manifest and does not verify the reported score.
 
-Use this wording for the poster: **“Farhan’s development-selected 7,000-update
+Interpret the poster’s comparison as follows: **“Farhan’s development-selected 7,000-update
 checkpoint was reported at 46.94% (751/1,600), versus 42.31% (677/1,600) for the
 archived 5,000-update checkpoint.”** The code and checkpoint path support evaluator
 replay with the required model and dataset access. The submission cannot reproduce

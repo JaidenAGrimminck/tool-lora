@@ -1,0 +1,126 @@
+{
+  "models": {
+    "CLEF-Flash": {
+      "model_id": "Cloudflare/clef-flash",
+      "base_model": "Qwen/Qwen3.5-9B",
+      "model_revision": "22b75507981345858dd152fbd9a6f8c0c4068b0a",
+      "adapter_checkpoint_sha256": null,
+      "manifest_checkpoint_sha256": null,
+      "checkpoint": null,
+      "job_id": "62631446",
+      "array_task_id": "",
+      "hardware": "NVIDIA A100-SXM4-80GB",
+      "attention": "sdpa",
+      "selection": "native_choice_argmax",
+      "prompt_version": "",
+      "gpu_measurement_field": "peak_gpu_memory_bytes",
+      "manifest": "poster_analysis/inputs/tool-lora-completed-20261205T182722Z-d05b8304bed8/tool-lora-clef-full.RWDu2o/clef_full/20261205T030344Z_clef-flash_full/manifest.json",
+      "git_commit": "79cafc5742e8e4efde2548f395ce348bb62bec6c",
+      "git_dirty": true
+    },
+    "BGE-small (warm)": {
+      "model_id": "BAAI/bge-small-en-v1.5",
+      "base_model": null,
+      "model_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "adapter_checkpoint_sha256": null,
+      "manifest_checkpoint_sha256": null,
+      "checkpoint": null,
+      "job_id": "62716519",
+      "array_task_id": "",
+      "hardware": "AMD EPYC 7763 64-Core Processor",
+      "attention": null,
+      "selection": "top1",
+      "prompt_version": "",
+      "gpu_measurement_field": null,
+      "manifest": "poster_analysis/inputs/tool-lora-overnight-20261205T234746Z-3a5bf15a8977/runs/001/20261205T233404Z_embedding_direct_k1/manifest.json",
+      "git_commit": "79cafc5742e8e4efde2548f395ce348bb62bec6c",
+      "git_dirty": true
+    },
+    "Gemma (names + 32)": {
+      "model_id": "google/gemma-2-2b-it",
+      "base_model": "google/gemma-2-2b-it",
+      "model_revision": null,
+      "adapter_checkpoint_sha256": null,
+      "manifest_checkpoint_sha256": "6bda33e64bb27eed4a40b2db5582403d261ec9d4fed77d6a7a73a9a5de31a49e",
+      "checkpoint": "/global/cfs/cdirs/m4999/farhan-data/farhan-validation-continuation/job-62627653/backup-20261205T064900Z/checkpoints/filtered/checkpoint-1500/pytorch_model.bin",
+      "job_id": "62717357",
+      "array_task_id": "4",
+      "hardware": "NVIDIA A100-SXM4-80GB",
+      "attention": "eager",
+      "selection": "candidate_constrained",
+      "prompt_version": "partial_context_v1",
+      "gpu_measurement_field": "workflow_peak_gpu_memory_bytes",
+      "manifest": "poster_analysis/inputs/tool-lora-overnight-20261206T014432Z-a1d2a51dd035/runs/005/20261205T234537Z_plain_names_desc_32_budget32/manifest.json",
+      "git_commit": "79cafc5742e8e4efde2548f395ce348bb62bec6c",
+      "git_dirty": true
+    },
+    "Gemma (full catalog)": {
+      "model_id": "google/gemma-2-2b-it",
+      "base_model": "google/gemma-2-2b-it",
+      "model_revision": null,
+      "adapter_checkpoint_sha256": null,
+      "manifest_checkpoint_sha256": "6bda33e64bb27eed4a40b2db5582403d261ec9d4fed77d6a7a73a9a5de31a49e",
+      "checkpoint": "/global/cfs/cdirs/m4999/farhan-data/farhan-validation-continuation/job-62627653/backup-20261205T064900Z/checkpoints/filtered/checkpoint-1500/pytorch_model.bin",
+      "job_id": "62717358",
+      "array_task_id": "6",
+      "hardware": "NVIDIA A100-SXM4-80GB",
+      "attention": "eager",
+      "selection": "candidate_constrained",
+      "prompt_version": "partial_context_v1",
+      "gpu_measurement_field": "workflow_peak_gpu_memory_bytes",
+      "manifest": "poster_analysis/inputs/tool-lora-overnight-20261206T014432Z-a1d2a51dd035/runs/006/20261205T235007Z_plain_full_catalog/manifest.json",
+      "git_commit": "79cafc5742e8e4efde2548f395ce348bb62bec6c",
+      "git_dirty": true
+    },
+    "Improved D2L (names + 32)": {
+      "model_id": "google/gemma-2-2b-it",
+      "base_model": "google/gemma-2-2b-it",
+      "model_revision": null,
+      "adapter_checkpoint_sha256": "6bda33e64bb27eed4a40b2db5582403d261ec9d4fed77d6a7a73a9a5de31a49e",
+      "manifest_checkpoint_sha256": "6bda33e64bb27eed4a40b2db5582403d261ec9d4fed77d6a7a73a9a5de31a49e",
+      "checkpoint": "/global/cfs/cdirs/m4999/farhan-data/farhan-validation-continuation/job-62627653/backup-20261205T064900Z/checkpoints/filtered/checkpoint-1500/pytorch_model.bin",
+      "job_id": "62716424",
+      "array_task_id": "11",
+      "hardware": "NVIDIA A100-SXM4-80GB",
+      "attention": "eager",
+      "selection": "candidate_constrained",
+      "prompt_version": "partial_context_v1",
+      "gpu_measurement_field": "workflow_peak_gpu_memory_bytes",
+      "manifest": "poster_analysis/inputs/tool-lora-overnight-20261206T014432Z-a1d2a51dd035/runs/009/20261206T003829Z_d2l_names_desc_32_budget32/manifest.json",
+      "git_commit": "79cafc5742e8e4efde2548f395ce348bb62bec6c",
+      "git_dirty": true
+    }
+  },
+  "optional": {
+    "adapter_reuse": {
+      "status": "completed",
+      "independent_job": "62631507",
+      "reuse_job": "62631498",
+      "checkpoint_sha256": "b0e94a7200dfb7d1dd65b0d7d1fc95088f5bf2560c3ec07114e2e92069730d82",
+      "examples": 1600,
+      "independently_correct": 488,
+      "reuse_correct": 488,
+      "identical_predictions": 1600,
+      "hits": 0,
+      "builds": 1600,
+      "note": "Released D2L, query only. No reuse hits: no warm-adapter timing effect established."
+    },
+    "bm25": {
+      "status": "smoke only in supplied archives",
+      "smoke_runs": [
+        {
+          "examples": 16,
+          "experiment": "bm25_first"
+        },
+        {
+          "examples": 16,
+          "experiment": "bm25_second"
+        }
+      ]
+    },
+    "context_16": {
+      "status": "no validated complete run in supplied results",
+      "complete_runs": []
+    }
+  }
+}

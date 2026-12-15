@@ -1,0 +1,148 @@
+{
+  "archives": {
+    "tool-lora-overnight-20261205T234746Z.tar.gz": {
+      "sha256": "3a5bf15a89779ec356bc608e0386f4cf9d24abcd9888c282ede71f5b09c439f1",
+      "inventory": {
+        "included": [
+          {
+            "kind": "bge_warm",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/bge_warm/20261205T233404Z_embedding_direct_k1",
+            "archive_path": "runs/001/20261205T233404Z_embedding_direct_k1"
+          },
+          {
+            "kind": "partial_context",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/poster_partial_full/20261205T233843Z_plain_query_only",
+            "archive_path": "runs/002/20261205T233843Z_plain_query_only"
+          },
+          {
+            "kind": "partial_context",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/poster_partial_full/20261205T233844Z_plain_names_only",
+            "archive_path": "runs/003/20261205T233844Z_plain_names_only"
+          }
+        ],
+        "incomplete": {},
+        "scanned": [
+          "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results",
+          "/pscratch/sd/j/jgrimm/tool-lora/tool_selection/results"
+        ],
+        "jobs": [
+          "62701122",
+          "62711288",
+          "62716426",
+          "62716427",
+          "62716519"
+        ]
+      }
+    },
+    "tool-lora-overnight-20261206T014432Z.tar.gz": {
+      "sha256": "a1d2a51dd035408916ea3d56670d16c6cb35cb589c9fa18fcddd63915a9df06d",
+      "inventory": {
+        "included": [
+          {
+            "kind": "bge_warm",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/bge_warm/20261205T233404Z_embedding_direct_k1",
+            "archive_path": "runs/001/20261205T233404Z_embedding_direct_k1"
+          },
+          {
+            "kind": "partial_context",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/poster_partial_filtered4500/20261205T235226Z_d2l_names_desc_32_budget32",
+            "archive_path": "runs/002/20261205T235226Z_d2l_names_desc_32_budget32"
+          },
+          {
+            "kind": "partial_context",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/poster_partial_full/20261205T233843Z_plain_query_only",
+            "archive_path": "runs/003/20261205T233843Z_plain_query_only"
+          },
+          {
+            "kind": "partial_context",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/poster_partial_full/20261205T233844Z_plain_names_only",
+            "archive_path": "runs/004/20261205T233844Z_plain_names_only"
+          },
+          {
+            "kind": "partial_context",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/poster_partial_full/20261205T234537Z_plain_names_desc_32_budget32",
+            "archive_path": "runs/005/20261205T234537Z_plain_names_desc_32_budget32"
+          },
+          {
+            "kind": "partial_context",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/poster_partial_full/20261205T235007Z_plain_full_catalog",
+            "archive_path": "runs/006/20261205T235007Z_plain_full_catalog"
+          },
+          {
+            "kind": "partial_context",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/poster_partial_full/20261206T000826Z_d2l_query_only",
+            "archive_path": "runs/007/20261206T000826Z_d2l_query_only"
+          },
+          {
+            "kind": "partial_context",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/poster_partial_full/20261206T001000Z_d2l_names_only",
+            "archive_path": "runs/008/20261206T001000Z_d2l_names_only"
+          },
+          {
+            "kind": "partial_context",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/poster_partial_full/20261206T003829Z_d2l_names_desc_32_budget32",
+            "archive_path": "runs/009/20261206T003829Z_d2l_names_desc_32_budget32"
+          },
+          {
+            "kind": "partial_context",
+            "source": "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results/poster_partial_original4000/20261205T235919Z_d2l_names_desc_32_budget32",
+            "archive_path": "runs/010/20261205T235919Z_d2l_names_desc_32_budget32"
+          }
+        ],
+        "incomplete": {},
+        "scanned": [
+          "/pscratch/sd/j/jgrimm/tool-lora-poster-20261206/results",
+          "/pscratch/sd/j/jgrimm/tool-lora/tool_selection/results"
+        ],
+        "jobs": [
+          "62701122",
+          "62711288",
+          "62716424",
+          "62716426",
+          "62716427",
+          "62716474",
+          "62716484",
+          "62716519",
+          "62717357",
+          "62717358",
+          "62718399",
+          "62718504"
+        ]
+      }
+    }
+  },
+  "unmatched_d2l": [],
+  "validation_errors": [],
+  "bge_pairs": [
+    {
+      "run": "bge_warm [62716519]",
+      "warm": {
+        "state": "warm",
+        "examples": 1600,
+        "index_catalogs": 0,
+        "recall_at_8": 0.998125,
+        "p50_ms": 25.55579598993063,
+        "p95_ms": 44.904496864182825,
+        "embedding_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+        "overflow_policy": "nonoverlapping_windows_length_weighted_l2_v1",
+        "cache_bytes": 176346443,
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "job_id": "62716519"
+      },
+      "cold": {
+        "state": "cold",
+        "examples": 1600,
+        "index_catalogs": 1600,
+        "recall_at_8": 0.998125,
+        "p50_ms": 545.8863795502111,
+        "p95_ms": 4981.182600918692,
+        "embedding_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+        "overflow_policy": "nonoverlapping_windows_length_weighted_l2_v1",
+        "cache_bytes": 176346443,
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "job_id": "62701122"
+      },
+      "allocation_note": "Both jobs allocated 32 Slurm CPUs."
+    }
+  ]
+}

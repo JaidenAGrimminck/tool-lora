@@ -40,3 +40,14 @@ tool_selection/results/*
 !tool_selection/results/**/*.jsonl
 !tool_selection/results/**/*.png
 !tool_selection/results/**/*.md
+
+# Local handoffs; the release builder reads only the pinned December 6 archive.
+/*.tar.gz
+/tool-lora-*.zip
+/diagnostics-*.txt
+/poster-figures-*/
+/tool_selection/patches/bge-overflow.patch
+/tool_selection/patches/poster_jobs.sh
+/tool_selection/patches/poster_reduced.py
+/tool_selection/patches/poster_report.py
+.DS_Store

@@ -1,0 +1,6 @@
+method,examples,correct,accuracy_percent,median_input_tokens,median_measured_latency_ms,latency_scope,peak_gpu_allocated_gib,peak_cpu_rss_gib,job_id,array_task_id,run
+CLEF-Flash,1600,1517,94.8125,1728.5,376.82608200702816,Preprocess + decision,18.69080686569214,,62631446,,clef_flash
+BGE-small (warm),1600,1478,92.375,,25.55579598993063,"Warm CPU retrieval, end to end",,0.96533203125,62716519,,bge_warm [62716519]
+Gemma (names + 32),1600,1437,89.8125,322.0,144.07478098291904,Generation only,5.035693645477295,,62717357,4,poster_partial_full/20261205T234537Z_plain_names_desc_32_budget32 [62717357]
+Gemma (full catalog),1600,1426,89.125,1846.0,290.9345889929682,Generation only,7.5195698738098145,,62717358,6,poster_partial_full/20261205T235007Z_plain_full_catalog [62717358]
+Improved D2L (names + 32),1600,801,50.0625,322.0,970.9457318531349,Internalization + generation,16.54335308074951,,62716424,11,poster_partial_full/20261206T003829Z_d2l_names_desc_32_budget32 [62716424]
