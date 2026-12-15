@@ -1,0 +1,3 @@
+step,checkpoint,dataset,base_accuracy,adapted_accuracy,retention_delta
+-1,BASE,arc_challenge,0.71,0.71,0.0
+5000,train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-5000/pytorch_model.bin,arc_challenge,0.71,0.29,-0.42

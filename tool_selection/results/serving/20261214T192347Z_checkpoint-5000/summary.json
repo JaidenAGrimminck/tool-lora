@@ -1,0 +1,108 @@
+{
+  "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-5000/pytorch_model.bin",
+  "base_model": "google/gemma-2-2b-it",
+  "reuse_adapter": false,
+  "records": 1600,
+  "eval_seconds": 1610.312388054008,
+  "per_file": {
+    "random_anonymous_4_tools.jsonl": {
+      "num_tools": 4,
+      "n": 200,
+      "accuracy": 0.65,
+      "valid_rate": 1.0,
+      "ttft_p50_ms": 54.44,
+      "tpot_p50_ms": 50.35,
+      "internalize_p50_ms": 678.42,
+      "total_p50_ms": 206.05,
+      "peak_gpu_gib_p50": 9.983,
+      "kv_theoretical_mib_p50": 5.99
+    },
+    "random_anonymous_8_tools.jsonl": {
+      "num_tools": 8,
+      "n": 200,
+      "accuracy": 0.31,
+      "valid_rate": 1.0,
+      "ttft_p50_ms": 54.55,
+      "tpot_p50_ms": 50.48,
+      "internalize_p50_ms": 690.4,
+      "total_p50_ms": 206.56,
+      "peak_gpu_gib_p50": 10.778,
+      "kv_theoretical_mib_p50": 5.99
+    },
+    "random_anonymous_16_tools.jsonl": {
+      "num_tools": 16,
+      "n": 200,
+      "accuracy": 0.2,
+      "valid_rate": 1.0,
+      "ttft_p50_ms": 54.59,
+      "tpot_p50_ms": 50.43,
+      "internalize_p50_ms": 736.74,
+      "total_p50_ms": 206.22,
+      "peak_gpu_gib_p50": 12.353,
+      "kv_theoretical_mib_p50": 5.99
+    },
+    "random_anonymous_24_tools.jsonl": {
+      "num_tools": 24,
+      "n": 200,
+      "accuracy": 0.115,
+      "valid_rate": 1.0,
+      "ttft_p50_ms": 54.63,
+      "tpot_p50_ms": 50.4,
+      "internalize_p50_ms": 794.89,
+      "total_p50_ms": 206.39,
+      "peak_gpu_gib_p50": 13.954,
+      "kv_theoretical_mib_p50": 5.99
+    },
+    "hard_named_4_tools.jsonl": {
+      "num_tools": 4,
+      "n": 200,
+      "accuracy": 0.65,
+      "valid_rate": 1.0,
+      "ttft_p50_ms": 54.54,
+      "tpot_p50_ms": 50.41,
+      "internalize_p50_ms": 683.37,
+      "total_p50_ms": 307.31,
+      "peak_gpu_gib_p50": 10.017,
+      "kv_theoretical_mib_p50": 6.2
+    },
+    "hard_named_8_tools.jsonl": {
+      "num_tools": 8,
+      "n": 200,
+      "accuracy": 0.49,
+      "valid_rate": 1.0,
+      "ttft_p50_ms": 54.54,
+      "tpot_p50_ms": 50.51,
+      "internalize_p50_ms": 693.73,
+      "total_p50_ms": 307.44,
+      "peak_gpu_gib_p50": 10.74,
+      "kv_theoretical_mib_p50": 6.2
+    },
+    "hard_named_16_tools.jsonl": {
+      "num_tools": 16,
+      "n": 200,
+      "accuracy": 0.405,
+      "valid_rate": 1.0,
+      "ttft_p50_ms": 54.42,
+      "tpot_p50_ms": 50.58,
+      "internalize_p50_ms": 742.6,
+      "total_p50_ms": 307.84,
+      "peak_gpu_gib_p50": 11.463,
+      "kv_theoretical_mib_p50": 6.2
+    },
+    "hard_named_24_tools.jsonl": {
+      "num_tools": 24,
+      "n": 200,
+      "accuracy": 0.355,
+      "valid_rate": 1.0,
+      "ttft_p50_ms": 54.63,
+      "tpot_p50_ms": 50.56,
+      "internalize_p50_ms": 803.6,
+      "total_p50_ms": 307.61,
+      "peak_gpu_gib_p50": 13.107,
+      "kv_theoretical_mib_p50": 6.2
+    }
+  },
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "slurm_job_id": "63177299",
+  "finished_at_utc": "2026-12-14T19:50:37.575927+00:00"
+}

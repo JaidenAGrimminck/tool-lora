@@ -1,0 +1,70 @@
+{
+  "identity": "sha256(render_adapter_context)",
+  "name_key_is_not_identity": true,
+  "files": {
+    "random_anonymous_4_tools.jsonl": {
+      "examples": 200,
+      "unique_fingerprints": 200,
+      "max_fingerprint_repeat": 1,
+      "rows_in_repeated_fingerprints": 0,
+      "unique_name_keys": 1,
+      "name_keys_with_multiple_fingerprints": 1
+    },
+    "random_anonymous_8_tools.jsonl": {
+      "examples": 200,
+      "unique_fingerprints": 200,
+      "max_fingerprint_repeat": 1,
+      "rows_in_repeated_fingerprints": 0,
+      "unique_name_keys": 1,
+      "name_keys_with_multiple_fingerprints": 1
+    },
+    "random_anonymous_16_tools.jsonl": {
+      "examples": 200,
+      "unique_fingerprints": 200,
+      "max_fingerprint_repeat": 1,
+      "rows_in_repeated_fingerprints": 0,
+      "unique_name_keys": 1,
+      "name_keys_with_multiple_fingerprints": 1
+    },
+    "random_anonymous_24_tools.jsonl": {
+      "examples": 200,
+      "unique_fingerprints": 200,
+      "max_fingerprint_repeat": 1,
+      "rows_in_repeated_fingerprints": 0,
+      "unique_name_keys": 1,
+      "name_keys_with_multiple_fingerprints": 1
+    },
+    "hard_named_4_tools.jsonl": {
+      "examples": 200,
+      "unique_fingerprints": 200,
+      "max_fingerprint_repeat": 1,
+      "rows_in_repeated_fingerprints": 0,
+      "unique_name_keys": 200,
+      "name_keys_with_multiple_fingerprints": 0
+    },
+    "hard_named_8_tools.jsonl": {
+      "examples": 200,
+      "unique_fingerprints": 200,
+      "max_fingerprint_repeat": 1,
+      "rows_in_repeated_fingerprints": 0,
+      "unique_name_keys": 200,
+      "name_keys_with_multiple_fingerprints": 0
+    },
+    "hard_named_16_tools.jsonl": {
+      "examples": 200,
+      "unique_fingerprints": 200,
+      "max_fingerprint_repeat": 1,
+      "rows_in_repeated_fingerprints": 0,
+      "unique_name_keys": 200,
+      "name_keys_with_multiple_fingerprints": 0
+    },
+    "hard_named_24_tools.jsonl": {
+      "examples": 200,
+      "unique_fingerprints": 200,
+      "max_fingerprint_repeat": 1,
+      "rows_in_repeated_fingerprints": 0,
+      "unique_name_keys": 200,
+      "name_keys_with_multiple_fingerprints": 0
+    }
+  }
+}

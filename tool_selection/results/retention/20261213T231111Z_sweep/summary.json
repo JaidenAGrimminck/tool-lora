@@ -1,0 +1,175 @@
+{
+  "base_model": "google/gemma-2-2b-it",
+  "prompt_version": "adapter_query_only_v1",
+  "internalized_catalog": "hard_named_24_tools.jsonl",
+  "n_per_dataset": 100,
+  "seed": 5470,
+  "datasets": [
+    "arc_challenge"
+  ],
+  "base": {
+    "per_dataset": {
+      "arc_challenge": 0.71
+    },
+    "overall": 0.71
+  },
+  "checkpoints": [
+    {
+      "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-500/pytorch_model.bin",
+      "step": 500,
+      "internalize_seconds": 0.9542507240112172,
+      "per_dataset": {
+        "arc_challenge": {
+          "n": 100,
+          "base_accuracy": 0.71,
+          "adapted_accuracy": 0.37,
+          "retention_delta": -0.33999999999999997
+        }
+      },
+      "adapted_overall": 0.37,
+      "retention_delta_overall": -0.33999999999999997
+    },
+    {
+      "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-1000/pytorch_model.bin",
+      "step": 1000,
+      "internalize_seconds": 0.7988200389954727,
+      "per_dataset": {
+        "arc_challenge": {
+          "n": 100,
+          "base_accuracy": 0.71,
+          "adapted_accuracy": 0.26,
+          "retention_delta": -0.44999999999999996
+        }
+      },
+      "adapted_overall": 0.26,
+      "retention_delta_overall": -0.44999999999999996
+    },
+    {
+      "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-1500/pytorch_model.bin",
+      "step": 1500,
+      "internalize_seconds": 0.8553310069983127,
+      "per_dataset": {
+        "arc_challenge": {
+          "n": 100,
+          "base_accuracy": 0.71,
+          "adapted_accuracy": 0.24,
+          "retention_delta": -0.47
+        }
+      },
+      "adapted_overall": 0.24,
+      "retention_delta_overall": -0.47
+    },
+    {
+      "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-2000/pytorch_model.bin",
+      "step": 2000,
+      "internalize_seconds": 0.8280317790049594,
+      "per_dataset": {
+        "arc_challenge": {
+          "n": 100,
+          "base_accuracy": 0.71,
+          "adapted_accuracy": 0.24,
+          "retention_delta": -0.47
+        }
+      },
+      "adapted_overall": 0.24,
+      "retention_delta_overall": -0.47
+    },
+    {
+      "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-2500/pytorch_model.bin",
+      "step": 2500,
+      "internalize_seconds": 0.8191063869890058,
+      "per_dataset": {
+        "arc_challenge": {
+          "n": 100,
+          "base_accuracy": 0.71,
+          "adapted_accuracy": 0.32,
+          "retention_delta": -0.38999999999999996
+        }
+      },
+      "adapted_overall": 0.32,
+      "retention_delta_overall": -0.38999999999999996
+    },
+    {
+      "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-3000/pytorch_model.bin",
+      "step": 3000,
+      "internalize_seconds": 0.8105307030054973,
+      "per_dataset": {
+        "arc_challenge": {
+          "n": 100,
+          "base_accuracy": 0.71,
+          "adapted_accuracy": 0.31,
+          "retention_delta": -0.39999999999999997
+        }
+      },
+      "adapted_overall": 0.31,
+      "retention_delta_overall": -0.39999999999999997
+    },
+    {
+      "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-3500/pytorch_model.bin",
+      "step": 3500,
+      "internalize_seconds": 1.1396437259973027,
+      "per_dataset": {
+        "arc_challenge": {
+          "n": 100,
+          "base_accuracy": 0.71,
+          "adapted_accuracy": 0.23,
+          "retention_delta": -0.48
+        }
+      },
+      "adapted_overall": 0.23,
+      "retention_delta_overall": -0.48
+    },
+    {
+      "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-4000/pytorch_model.bin",
+      "step": 4000,
+      "internalize_seconds": 0.8210127580096014,
+      "per_dataset": {
+        "arc_challenge": {
+          "n": 100,
+          "base_accuracy": 0.71,
+          "adapted_accuracy": 0.22,
+          "retention_delta": -0.49
+        }
+      },
+      "adapted_overall": 0.22,
+      "retention_delta_overall": -0.49
+    },
+    {
+      "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-4500/pytorch_model.bin",
+      "step": 4500,
+      "internalize_seconds": 0.8157630950008752,
+      "per_dataset": {
+        "arc_challenge": {
+          "n": 100,
+          "base_accuracy": 0.71,
+          "adapted_accuracy": 0.21,
+          "retention_delta": -0.5
+        }
+      },
+      "adapted_overall": 0.21,
+      "retention_delta_overall": -0.5
+    },
+    {
+      "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-5000/pytorch_model.bin",
+      "step": 5000,
+      "internalize_seconds": 0.8435590239969315,
+      "per_dataset": {
+        "arc_challenge": {
+          "n": 100,
+          "base_accuracy": 0.71,
+          "adapted_accuracy": 0.29,
+          "retention_delta": -0.42
+        }
+      },
+      "adapted_overall": 0.29,
+      "retention_delta_overall": -0.42
+    }
+  ],
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "torch": "2.6.0+cu124",
+  "transformers": "4.51.3",
+  "platform": "Linux-6.4.0-150600.23.146_15.0.60-cray_shasta_c-x86_64-with-glibc2.38",
+  "slurm_job_id": "63129333",
+  "command": "/pscratch/sd/t/tmulo__/tool-lora/tool_selection/eval_retention.py --checkpoint-glob train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-*/pytorch_model.bin --data-dir /pscratch/sd/t/tmulo__/tool-lora-data/eval --catalog-file hard_named_24_tools.jsonl --datasets arc_challenge --n 100 --output-root tool_selection/results/retention/",
+  "finished_at_utc": "2026-12-13T23:11:11.560439+00:00"
+}

@@ -1,0 +1,5249 @@
+{
+  "experiment_id": "setup3_amortized_5000",
+  "workload_kind": "synthetic_fixed_catalog",
+  "accuracy_reportable": false,
+  "accuracy": null,
+  "accuracy_note": "Serving rows repeat one fixed catalog and are not independent accuracy observations. accuracy_reportable is false and no accuracy is aggregated.",
+  "stack_note": "Base weights are bfloat16 and the hypernetwork stays float32, matching eval_adapter. Attention is flash_attention_2 unless --no-flash-attn. The chat wrap is eval_adapter's empty system turn and the repo jinja template. This is not the published 89.0625% eager Hub-template setup-1 number.",
+  "memory_note": "peak_allocated_bytes is the CUDA caching-allocator high-water mark for that phase, including weights already resident. It is not KV-cache memory. kv_cache_bytes_theoretical is the separate logical cache size.",
+  "execution_mode": "sequential_requests",
+  "prefix_caching": false,
+  "batch_size": 1,
+  "merge": {
+    "merge_status": "matched"
+  },
+  "workload_sha256": "bbb3706d475a7a558ab8fbf4234880c0eebf2682527f37e53e3b9ed17b38a762",
+  "per_config": {
+    "A": {
+      "model_load_seconds": 3.114551868988201,
+      "load_phase": {
+        "phase": "model_load",
+        "allocated_bytes": 5237991424,
+        "reserved_bytes": 12819890176,
+        "peak_allocated_bytes": 6417417216,
+        "resident_modules": [
+          "gemma"
+        ],
+        "peak_is_kv_cache": false,
+        "note": "peak_allocated_bytes is the CUDA caching-allocator high-water mark for that phase, including weights already resident. It is not KV-cache memory. kv_cache_bytes_theoretical is the separate logical cache size."
+      },
+      "attention": "flash_attention_2",
+      "base_dtype": "torch.bfloat16",
+      "hypernet_dtype": null,
+      "checkpoint_reloads": 0,
+      "by_size": {
+        "4": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.17682167834330662,
+              "std": 0.0005006666375029398
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.1811541146695769,
+              "std": 0.002882137865722996
+            },
+            "amortized_seconds": {
+              "mean": 0.17682167834330662,
+              "std": 0.0005006666375029398
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.521545771823592,
+              "std": 0.08699784584895984
+            },
+            "serving_peak_allocated_bytes_max": 5352212480,
+            "resident_serving_allocated_bytes": 5306361856,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.045931025340299435,
+              "std": 0.0007920769288938049
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.043484892443909,
+              "std": 0.00011243787525612616
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.17655851316521876,
+              "std": 0.0009830497015553673
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.36012182499204454,
+              "std": 0.0014517241303816538
+            },
+            "amortized_seconds": {
+              "mean": 0.17655851316521876,
+              "std": 0.0009830497015553673
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.553766608173426,
+              "std": 0.022433038385987324
+            },
+            "serving_peak_allocated_bytes_max": 5352212480,
+            "resident_serving_allocated_bytes": 5306361856,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.04609487283839068,
+              "std": 0.00028508357999943476
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.0433426718324578,
+              "std": 0.00038301365695686497
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.1764547761704307,
+              "std": 0.0006439287317821581
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.7205730796558782,
+              "std": 0.004944172007045721
+            },
+            "amortized_seconds": {
+              "mean": 0.1764547761704307,
+              "std": 0.0006439287317821581
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.551397256401695,
+              "std": 0.03790673939479117
+            },
+            "serving_peak_allocated_bytes_max": 5352212480,
+            "resident_serving_allocated_bytes": 5306361856,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.04593217351066414,
+              "std": 0.00032329388157024844
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04328223405334736,
+              "std": 0.00043872245973247117
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.17517207933027143,
+              "std": 0.0006066966144573822
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 1.4352828066524428,
+              "std": 0.003434073788289587
+            },
+            "amortized_seconds": {
+              "mean": 0.17517207933027143,
+              "std": 0.0006066966144573822
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.573846315373203,
+              "std": 0.01333210774037988
+            },
+            "serving_peak_allocated_bytes_max": 5370590720,
+            "resident_serving_allocated_bytes": 5306361856,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.04588347117047912,
+              "std": 0.0002977606246975578
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04292628072208673,
+              "std": 0.00016632356998219102
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.1749582468328299,
+              "std": 0.0007913508805393328
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 2.878759655994751,
+              "std": 0.021088341209744583
+            },
+            "amortized_seconds": {
+              "mean": 0.1749582468328299,
+              "std": 0.0007913508805393328
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.558246055128476,
+              "std": 0.0405201609510845
+            },
+            "serving_peak_allocated_bytes_max": 5373359616,
+            "resident_serving_allocated_bytes": 5306361856,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.04576248416075638,
+              "std": 3.603530656130029e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04294476416705745,
+              "std": 0.00023695077867692352
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.1748913616708402,
+              "std": 0.0005395938575598535
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 5.74701893866101,
+              "std": 0.018438820224994858
+            },
+            "amortized_seconds": {
+              "mean": 0.1748913616708402,
+              "std": 0.0005395938575598535
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.568161557158866,
+              "std": 0.017892845722282624
+            },
+            "serving_peak_allocated_bytes_max": 5373359616,
+            "resident_serving_allocated_bytes": 5306361856,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.0457034123246558,
+              "std": 7.503420486984079e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04281378094391483,
+              "std": 0.00011642555396735934
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          }
+        },
+        "8": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.1867449640024764,
+              "std": 0.001047944493228025
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.19179023033939302,
+              "std": 0.0018763255349836276
+            },
+            "amortized_seconds": {
+              "mean": 0.1867449640024764,
+              "std": 0.001047944493228025
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.2145283708057475,
+              "std": 0.05095041055130376
+            },
+            "serving_peak_allocated_bytes_max": 5452812288,
+            "resident_serving_allocated_bytes": 5365360640,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05782522134056004,
+              "std": 0.0002561781840547331
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.042833582329977714,
+              "std": 0.00026395050810737426
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.18748759600081635,
+              "std": 0.001630874335199529
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.3835271813344055,
+              "std": 0.0026317730845940366
+            },
+            "amortized_seconds": {
+              "mean": 0.18748759600081635,
+              "std": 0.001630874335199529
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.215000278700448,
+              "std": 0.03585358134934317
+            },
+            "serving_peak_allocated_bytes_max": 5452812288,
+            "resident_serving_allocated_bytes": 5365360640,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05782182983239181,
+              "std": 0.00014626640203335906
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04307880183235587,
+              "std": 0.000543140705647338
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.18704946867364924,
+              "std": 0.00139923814776308
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.7649063523373721,
+              "std": 0.007444151504361752
+            },
+            "amortized_seconds": {
+              "mean": 0.18704946867364924,
+              "std": 0.00139923814776308
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.229891518970098,
+              "std": 0.050677398862413
+            },
+            "serving_peak_allocated_bytes_max": 5452812288,
+            "resident_serving_allocated_bytes": 5365360640,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05775058916575896,
+              "std": 0.00014691770779420464
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04296919033448729,
+              "std": 0.000522258441056997
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.18700663766746098,
+              "std": 0.0010854102532355592
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 1.5325458053460654,
+              "std": 0.011143049415196764
+            },
+            "amortized_seconds": {
+              "mean": 0.18700663766746098,
+              "std": 0.0010854102532355592
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.22034851778993,
+              "std": 0.03798142468310196
+            },
+            "serving_peak_allocated_bytes_max": 5488765440,
+            "resident_serving_allocated_bytes": 5365360640,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05780063199927099,
+              "std": 2.1301109736795248e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04287714977949184,
+              "std": 0.0003608243325438248
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.18715243549862257,
+              "std": 0.000775950136478818
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 3.0739330090097305,
+              "std": 0.014811365966172961
+            },
+            "amortized_seconds": {
+              "mean": 0.18715243549862257,
+              "std": 0.000775950136478818
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.20517939061726,
+              "std": 0.025166256537635916
+            },
+            "serving_peak_allocated_bytes_max": 5491534336,
+            "resident_serving_allocated_bytes": 5365360640,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.057852415329155825,
+              "std": 8.36438433471654e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.042899254662592694,
+              "std": 0.0001790133101319573
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.18711740449847034,
+              "std": 0.0003297013141715751
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 6.158008332005314,
+              "std": 0.006325680893581829
+            },
+            "amortized_seconds": {
+              "mean": 0.18711740449847034,
+              "std": 0.0003297013141715751
+            },
+            "throughput_requests_per_second": {
+              "mean": 5.196490817591613,
+              "std": 0.005335698185542115
+            },
+            "serving_peak_allocated_bytes_max": 5491534336,
+            "resident_serving_allocated_bytes": 5365360640,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.0578269229978711,
+              "std": 5.766743308130113e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04284400799951982,
+              "std": 7.052361953942531e-05
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          }
+        },
+        "16": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.21437988132432415,
+              "std": 0.0022551823496646246
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.22235620633970635,
+              "std": 0.003291544189950195
+            },
+            "amortized_seconds": {
+              "mean": 0.21437988132432415,
+              "std": 0.0022551823496646246
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.498278432461998,
+              "std": 0.06687964712067511
+            },
+            "serving_peak_allocated_bytes_max": 5649344512,
+            "resident_serving_allocated_bytes": 5480908800,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.08511955799379696,
+              "std": 0.00023114172822140034
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04294150066561997,
+              "std": 0.0006801579812502932
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.21360339199600276,
+              "std": 0.001301993344078609
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.44270663033239543,
+              "std": 0.0042118265567784455
+            },
+            "amortized_seconds": {
+              "mean": 0.21360339199600276,
+              "std": 0.001301993344078609
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.518074431114145,
+              "std": 0.04309543558682172
+            },
+            "serving_peak_allocated_bytes_max": 5649344512,
+            "resident_serving_allocated_bytes": 5480908800,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.08501215016197723,
+              "std": 8.639746136720986e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04272093549985179,
+              "std": 0.00041857967534032466
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.21344249100366142,
+              "std": 0.0003007449475053002
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.8830948243363915,
+              "std": 0.0012493967591358584
+            },
+            "amortized_seconds": {
+              "mean": 0.21344249100366142,
+              "std": 0.0003007449475053002
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.529533977830645,
+              "std": 0.006413078830657411
+            },
+            "serving_peak_allocated_bytes_max": 5649344512,
+            "resident_serving_allocated_bytes": 5480908800,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.08486811866168864,
+              "std": 0.00015641395513672567
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.042694799443577514,
+              "std": 0.0001633370229280625
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.21333064866485074,
+              "std": 0.0002961512236157164
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 1.7646542819954145,
+              "std": 0.002194016086529065
+            },
+            "amortized_seconds": {
+              "mean": 0.21333064866485074,
+              "std": 0.0002961512236157164
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.533472906287349,
+              "std": 0.0056409755463602594
+            },
+            "serving_peak_allocated_bytes_max": 5719711232,
+            "resident_serving_allocated_bytes": 5480908800,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.08495152183847192,
+              "std": 0.00010334195659166876
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.042655374444115705,
+              "std": 0.00010730363655962497
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.21347555133979768,
+              "std": 7.832417493176854e-05
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 3.5379990483343136,
+              "std": 0.009218459702024983
+            },
+            "amortized_seconds": {
+              "mean": 0.21347555133979768,
+              "std": 7.832417493176854e-05
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.5223609391334305,
+              "std": 0.011791453267835043
+            },
+            "serving_peak_allocated_bytes_max": 5722480128,
+            "resident_serving_allocated_bytes": 5480908800,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.08501111683532751,
+              "std": 2.322234837219234e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04268991666645484,
+              "std": 1.5526720851762504e-05
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.213126562841353,
+              "std": 0.0004422828939097952
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 7.065721280339251,
+              "std": 0.013957311327513239
+            },
+            "amortized_seconds": {
+              "mean": 0.213126562841353,
+              "std": 0.0004422828939097952
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.528925429938705,
+              "std": 0.008940653533261001
+            },
+            "serving_peak_allocated_bytes_max": 5722480128,
+            "resident_serving_allocated_bytes": 5480908800,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.08490447749985226,
+              "std": 7.310090212938034e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04261643205568868,
+              "std": 0.00012975629584968275
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          }
+        },
+        "24": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.2625194393331185,
+              "std": 0.002847578592389225
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.2703861133292473,
+              "std": 0.0027230671686704865
+            },
+            "amortized_seconds": {
+              "mean": 0.2625194393331185,
+              "std": 0.002847578592389225
+            },
+            "throughput_requests_per_second": {
+              "mean": 3.698787436748907,
+              "std": 0.03700214826866272
+            },
+            "serving_peak_allocated_bytes_max": 5883749376,
+            "resident_serving_allocated_bytes": 5618608128,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.13232878233732967,
+              "std": 0.0001936387480805152
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04325462121697556,
+              "std": 0.0008868715556476566
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.26228615250147413,
+              "std": 0.0013104536095230146
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.5494585699925665,
+              "std": 0.007132305071592249
+            },
+            "amortized_seconds": {
+              "mean": 0.26228615250147413,
+              "std": 0.0013104536095230146
+            },
+            "throughput_requests_per_second": {
+              "mean": 3.6405561756119655,
+              "std": 0.046940885409539244
+            },
+            "serving_peak_allocated_bytes_max": 5883749376,
+            "resident_serving_allocated_bytes": 5618608128,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.13206759799989717,
+              "std": 7.938092464051243e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04326404110987723,
+              "std": 0.00041858470352817864
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.26246373033791315,
+              "std": 0.0007886545035040551
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 1.0942981489934027,
+              "std": 0.008566178660268564
+            },
+            "amortized_seconds": {
+              "mean": 0.26246373033791315,
+              "std": 0.0007886545035040551
+            },
+            "throughput_requests_per_second": {
+              "mean": 3.6555337866002993,
+              "std": 0.028467383090286312
+            },
+            "serving_peak_allocated_bytes_max": 5883749376,
+            "resident_serving_allocated_bytes": 5618608128,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.1318379144940991,
+              "std": 5.6644832814584034e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04342639500100631,
+              "std": 0.0002557576818619113
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.262066678502985,
+              "std": 0.0007534375525578806
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 2.180974944329743,
+              "std": 0.009420523400349172
+            },
+            "amortized_seconds": {
+              "mean": 0.262066678502985,
+              "std": 0.0007534375525578806
+            },
+            "throughput_requests_per_second": {
+              "mean": 3.6681528696927366,
+              "std": 0.015869742057620755
+            },
+            "serving_peak_allocated_bytes_max": 5996252672,
+            "resident_serving_allocated_bytes": 5618608128,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.1319586121632407,
+              "std": 5.7425342872750374e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04315766177832201,
+              "std": 0.0002629861199401545
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.26251260116987396,
+              "std": 0.0008803659428316934
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 4.363816883337374,
+              "std": 0.025776392835122078
+            },
+            "amortized_seconds": {
+              "mean": 0.26251260116987396,
+              "std": 0.0008803659428316934
+            },
+            "throughput_requests_per_second": {
+              "mean": 3.6666429719873133,
+              "std": 0.02166754499046719
+            },
+            "serving_peak_allocated_bytes_max": 5998896640,
+            "resident_serving_allocated_bytes": 5618608128,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.13198685150806946,
+              "std": 8.209330915787148e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04333540211276462,
+              "std": 0.0002965204985788494
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.26208133151036844,
+              "std": 0.0009998669119128643
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 8.710800948659502,
+              "std": 0.051563754179587244
+            },
+            "amortized_seconds": {
+              "mean": 0.26208133151036844,
+              "std": 0.0009998669119128643
+            },
+            "throughput_requests_per_second": {
+              "mean": 3.673729119072449,
+              "std": 0.021780881201060146
+            },
+            "serving_peak_allocated_bytes_max": 5998896640,
+            "resident_serving_allocated_bytes": 5618608128,
+            "resident_modules": [
+              "gemma"
+            ],
+            "adapter_generation_seconds": {
+              "mean": null,
+              "std": null
+            },
+            "adapter_generation_peak_allocated_bytes_max": null,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.13189137733328002,
+              "std": 9.685130652272024e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.043209039554413825,
+              "std": 0.00033692432291369573
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "not_applicable",
+            "break_even_requests": null,
+            "break_even_reason": null
+          }
+        }
+      }
+    },
+    "B": {
+      "model_load_seconds": 13.969858966011088,
+      "load_phase": {
+        "phase": "model_load",
+        "allocated_bytes": 9782916096,
+        "reserved_bytes": 16120807424,
+        "peak_allocated_bytes": 11939850240,
+        "resident_modules": [
+          "base_model",
+          "hypernet",
+          "ctx_encoder"
+        ],
+        "peak_is_kv_cache": false,
+        "note": "peak_allocated_bytes is the CUDA caching-allocator high-water mark for that phase, including weights already resident. It is not KV-cache memory. kv_cache_bytes_theoretical is the separate logical cache size."
+      },
+      "attention": "flash_attention_2",
+      "base_dtype": "torch.bfloat16",
+      "hypernet_dtype": "torch.float32",
+      "checkpoint_reloads": 0,
+      "by_size": {
+        "4": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9001664943158781,
+              "std": 0.0051312163772192195
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.9032558149968585,
+              "std": 0.005107699897260115
+            },
+            "amortized_seconds": {
+              "mean": 0.9001664943158781,
+              "std": 0.0051312163772192195
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.1071415557432902,
+              "std": 0.006274532239859095
+            },
+            "serving_peak_allocated_bytes_max": 9829499904,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.6890213123212258,
+              "std": 0.0032715553151171765
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05582469132302018,
+              "std": 0.00038194479782673415
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.0516167273324552,
+              "std": 0.0007521532421562716
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.8977824916607157,
+              "std": 0.003199174726452691
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 1.8128053983382415,
+              "std": 0.002656868168524773
+            },
+            "amortized_seconds": {
+              "mean": 0.8977824916607157,
+              "std": 0.003199174726452691
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.1032647488476852,
+              "std": 0.0016156271011739057
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.688341892164317,
+              "std": 0.002609849556262367
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05577146382711362,
+              "std": 0.0004573929007129032
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.051071757444232285,
+              "std": 0.0005354239284757731
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.8972475003295889,
+              "std": 0.0012738157978875184
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 3.627709484329292,
+              "std": 0.003579871831237408
+            },
+            "amortized_seconds": {
+              "mean": 0.8972475003295889,
+              "std": 0.0012738157978875184
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.1026251994332512,
+              "std": 0.001087649307375593
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.6876011105002059,
+              "std": 0.0017954099836044494
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.056005106501591705,
+              "std": 0.00032016092383720416
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05079600788950402,
+              "std": 0.00040541168939661873
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.8959405459900154,
+              "std": 0.002202338151684734
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 7.239176983663735,
+              "std": 0.012836024500128555
+            },
+            "amortized_seconds": {
+              "mean": 0.8959405459900154,
+              "std": 0.002202338151684734
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.1051014705345354,
+              "std": 0.0019577803622026803
+            },
+            "serving_peak_allocated_bytes_max": 9830831104,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.6879145113295332,
+              "std": 0.000955805266699923
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05560253565878762,
+              "std": 0.00046583683560220675
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.0502496924988615,
+              "std": 0.0003588605921522409
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.8966282014977575,
+              "std": 0.001385238615854323
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 14.475317845334454,
+              "std": 0.02688562075016283
+            },
+            "amortized_seconds": {
+              "mean": 0.8966282014977575,
+              "std": 0.001385238615854323
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.1053335993205737,
+              "std": 0.0020522247629237247
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.6884714013285702,
+              "std": 0.00042682582393287205
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.0555124184951031,
+              "std": 0.00035084043882489016
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05040704133312424,
+              "std": 0.0003099301728806014
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.8995206918383095,
+              "std": 0.001718030686991067
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 29.045973181336496,
+              "std": 0.04924046481141703
+            },
+            "amortized_seconds": {
+              "mean": 0.8995206918383095,
+              "std": 0.001718030686991067
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.1017049372666852,
+              "std": 0.0018696332417940762
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.6904077025004275,
+              "std": 0.0004642420461889202
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.055868363997433335,
+              "std": 0.00040259005299624507
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05053347150129007,
+              "std": 0.0001365957126667853
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          }
+        },
+        "8": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9180341970059089,
+              "std": 0.004466754675158055
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.9207508413334532,
+              "std": 0.004561536487434946
+            },
+            "amortized_seconds": {
+              "mean": 0.9180341970059089,
+              "std": 0.004466754675158055
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.0860968911429296,
+              "std": 0.00539868612904152
+            },
+            "serving_peak_allocated_bytes_max": 9829499904,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7103264660108835,
+              "std": 0.0026338742786308324
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.056719429655155786,
+              "std": 0.0010251152893228166
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.0501822238891489,
+              "std": 0.0002960431571289133
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9162165753223235,
+              "std": 0.0013958334815562527
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 1.8424467073346023,
+              "std": 0.001904730811042373
+            },
+            "amortized_seconds": {
+              "mean": 0.9162165753223235,
+              "std": 0.0013958334815562527
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.0855142393962274,
+              "std": 0.0011214920895831848
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7087272411639182,
+              "std": 0.0020610642057158194
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.0569842641610497,
+              "std": 0.0006908232343959113
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05002138561071156,
+              "std": 4.7054001793521475e-05
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9173940321634291,
+              "std": 0.0004766039175190442
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 3.699884117677963,
+              "std": 0.004297420380381099
+            },
+            "amortized_seconds": {
+              "mean": 0.9173940321634291,
+              "std": 0.0004766039175190442
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.081116400627393,
+              "std": 0.0012565777925034305
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.70876631483164,
+              "std": 0.0007735860691810611
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.056497768319483534,
+              "std": 0.00046383991701585134
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05042058589040405,
+              "std": 0.0003355933715946465
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9176774503333339,
+              "std": 0.0013177346135360738
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 7.39763722201072,
+              "std": 0.015281481519134804
+            },
+            "amortized_seconds": {
+              "mean": 0.9176774503333339,
+              "std": 0.0013177346135360738
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.0814309944387432,
+              "std": 0.00223653116270664
+            },
+            "serving_peak_allocated_bytes_max": 9830831104,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.709678545827046,
+              "std": 0.001103300230662283
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05598453033114007,
+              "std": 0.0004934305959734722
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05034632850017967,
+              "std": 9.748436198886529e-05
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9159621531725861,
+              "std": 0.001291333694941366
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 14.776560237670006,
+              "std": 0.024735806545978775
+            },
+            "amortized_seconds": {
+              "mean": 0.9159621531725861,
+              "std": 0.001291333694941366
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.0827990126092264,
+              "std": 0.0018125603125054613
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7090170178319871,
+              "std": 0.0022921888398140158
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05589850099931937,
+              "std": 0.0003591508840742303
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05044243389016224,
+              "std": 7.381648953384999e-05
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9162284664974626,
+              "std": 0.0006802187674756378
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 29.566283857673017,
+              "std": 0.04130162090100735
+            },
+            "amortized_seconds": {
+              "mean": 0.9162284664974626,
+              "std": 0.0006802187674756378
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.082316013195319,
+              "std": 0.001512528118571698
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7080675863350431,
+              "std": 0.0004854109837613698
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.055957741332046375,
+              "std": 0.0003753104881022521
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.050383805164731,
+              "std": 6.554536423485853e-05
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          }
+        },
+        "16": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9611735110035321,
+              "std": 0.005583704283498345
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 0.967296589340549,
+              "std": 0.002591574457359439
+            },
+            "amortized_seconds": {
+              "mean": 0.9611735110035321,
+              "std": 0.005583704283498345
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.0338164992621606,
+              "std": 0.0027681056145291948
+            },
+            "serving_peak_allocated_bytes_max": 9829499904,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7505195613387817,
+              "std": 0.004295724142232339
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05718036565425185,
+              "std": 0.00101362827506188
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05100574333401811,
+              "std": 9.145812167768559e-05
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9599447268362079,
+              "std": 0.002193977869737776
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 1.9323696993330184,
+              "std": 0.004660930411212119
+            },
+            "amortized_seconds": {
+              "mean": 0.9599447268362079,
+              "std": 0.002193977869737776
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.0350046648944322,
+              "std": 0.002500169157723659
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7499145516727973,
+              "std": 0.001261264401278546
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.057325619161323026,
+              "std": 0.00029020232593518453
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05075149750013629,
+              "std": 0.00029103046049773685
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9604351265055205,
+              "std": 0.0033917495913048496
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 3.864968518008633,
+              "std": 0.012261405810794383
+            },
+            "amortized_seconds": {
+              "mean": 0.9604351265055205,
+              "std": 0.0033917495913048496
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.034947672620084,
+              "std": 0.0032763349824420614
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7510825550076939,
+              "std": 0.004590212173220158
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.056320748660558216,
+              "std": 0.0003857772401270923
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05068734744337335,
+              "std": 0.0003463878744640285
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9604469430002306,
+              "std": 0.0035419414030056283
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 7.738887381002617,
+              "std": 0.04023706171561725
+            },
+            "amortized_seconds": {
+              "mean": 0.9604469430002306,
+              "std": 0.0035419414030056283
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.033768246559667,
+              "std": 0.005369167324797584
+            },
+            "serving_peak_allocated_bytes_max": 9830831104,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7507623085111845,
+              "std": 0.0030256297140349086
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.055660727661840305,
+              "std": 0.00017493898637750333
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05063744499865505,
+              "std": 0.00011387136412743583
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9600466706615407,
+              "std": 0.0040734162482944656
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 15.484423660003813,
+              "std": 0.0665909044887177
+            },
+            "amortized_seconds": {
+              "mean": 0.9600466706615407,
+              "std": 0.0040734162482944656
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.0333155806095917,
+              "std": 0.004448443107460655
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7513575345122566,
+              "std": 0.004139614038165819
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.055879273165677056,
+              "std": 0.00021992129681314823
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05058955977599705,
+              "std": 7.767463445699527e-05
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.9590535188423625,
+              "std": 0.0035631359381776188
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 30.9558164626748,
+              "std": 0.08229184937669957
+            },
+            "amortized_seconds": {
+              "mean": 0.9590535188423625,
+              "std": 0.0035631359381776188
+            },
+            "throughput_requests_per_second": {
+              "mean": 1.0337387267473896,
+              "std": 0.0027499187474874067
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7503058146685362,
+              "std": 0.002429793929027804
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05594577666488476,
+              "std": 0.00025431137874002416
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05047826683504455,
+              "std": 0.00011758222594296998
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          }
+        },
+        "24": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 1.0351295723327592,
+              "std": 0.004139290303744287
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 1.0469372129882686,
+              "std": 0.005141932610617356
+            },
+            "amortized_seconds": {
+              "mean": 1.0351295723327592,
+              "std": 0.004139290303744287
+            },
+            "throughput_requests_per_second": {
+              "mean": 0.9551900791762659,
+              "std": 0.004675162037524471
+            },
+            "serving_peak_allocated_bytes_max": 9829499904,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8235279410049164,
+              "std": 0.005002060802671819
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05696558165557993,
+              "std": 0.00019941118983144118
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05139245800091885,
+              "std": 0.0003922534800023863
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 1.0346349768321186,
+              "std": 0.0022252183095125854
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 2.0932254813281665,
+              "std": 0.006067040011383328
+            },
+            "amortized_seconds": {
+              "mean": 1.0346349768321186,
+              "std": 0.0022252183095125854
+            },
+            "throughput_requests_per_second": {
+              "mean": 0.9554712501214194,
+              "std": 0.002763692118452571
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8237586656662946,
+              "std": 0.0025601165801883573
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.056971305995830335,
+              "std": 0.0009960849364641384
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05115162188950408,
+              "std": 0.0004565123983603619
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 1.0346349768321186,
+              "std": 0.0022252183095125854
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 4.194090264005354,
+              "std": 0.011653179844952045
+            },
+            "amortized_seconds": {
+              "mean": 1.0346349768321186,
+              "std": 0.0022252183095125854
+            },
+            "throughput_requests_per_second": {
+              "mean": 0.9537302851891464,
+              "std": 0.0026519499278578255
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8251301486646602,
+              "std": 0.0014500853740602234
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05656149449835842,
+              "std": 0.0006773400657350954
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.050804078612903446,
+              "std": 0.0002314797255750627
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 1.0330612039979314,
+              "std": 0.0013385133803568117
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 8.388589592000548,
+              "std": 0.005183722582199682
+            },
+            "amortized_seconds": {
+              "mean": 1.0330612039979314,
+              "std": 0.0013385133803568117
+            },
+            "throughput_requests_per_second": {
+              "mean": 0.953676773377402,
+              "std": 0.0005894000993526166
+            },
+            "serving_peak_allocated_bytes_max": 9830831104,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8247940469979463,
+              "std": 0.0018353465868074402
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05636340983134384,
+              "std": 0.0004503486628056128
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05061095472289404,
+              "std": 0.00020335834263063166
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 1.0320695918344427,
+              "std": 0.0005719761436255397
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 16.734814922325313,
+              "std": 0.03341238686992196
+            },
+            "amortized_seconds": {
+              "mean": 1.0320695918344427,
+              "std": 0.0005719761436255397
+            },
+            "throughput_requests_per_second": {
+              "mean": 0.9560944566807555,
+              "std": 0.001908899158460704
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8245163083338412,
+              "std": 0.00043225520611387156
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05585256599200269,
+              "std": 0.00011673054244545343
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05030602872365206,
+              "std": 7.055699101736396e-05
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 1.0311484499979997,
+              "std": 0.0010510210045461923
+            },
+            "one_time_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "elapsed_seconds": {
+              "mean": 33.43448715833559,
+              "std": 0.05892215896041154
+            },
+            "amortized_seconds": {
+              "mean": 1.0311484499979997,
+              "std": 0.0010510210045461923
+            },
+            "throughput_requests_per_second": {
+              "mean": 0.9570985573196508,
+              "std": 0.0016873793588141203
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9821894144,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8231657175007664,
+              "std": 0.0004669240154216728
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.055940793332410976,
+              "std": 0.0001897533555240223
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.050457205613687016,
+              "std": 0.0001549273038594533
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "regenerate_each_request",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          }
+        }
+      }
+    },
+    "C": {
+      "model_load_seconds": 14.356246879004175,
+      "load_phase": {
+        "phase": "model_load",
+        "allocated_bytes": 9782916096,
+        "reserved_bytes": 16120807424,
+        "peak_allocated_bytes": 11939850240,
+        "resident_modules": [
+          "base_model",
+          "hypernet",
+          "ctx_encoder"
+        ],
+        "peak_is_kv_cache": false,
+        "note": "peak_allocated_bytes is the CUDA caching-allocator high-water mark for that phase, including weights already resident. It is not KV-cache memory. kv_cache_bytes_theoretical is the separate logical cache size."
+      },
+      "attention": "flash_attention_2",
+      "base_dtype": "torch.bfloat16",
+      "hypernet_dtype": "torch.float32",
+      "checkpoint_reloads": 0,
+      "by_size": {
+        "4": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.21297136766952462,
+              "std": 0.007930866208524892
+            },
+            "one_time_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "elapsed_seconds": {
+              "mean": 0.216552794338592,
+              "std": 0.007978103041435557
+            },
+            "amortized_seconds": {
+              "mean": 0.9036521470018973,
+              "std": 0.006344382273435484
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.62408987392507,
+              "std": 0.17047222385243588
+            },
+            "serving_peak_allocated_bytes_max": 9829499904,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.055100313998991624,
+              "std": 0.002120028153777757
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05247433722252026,
+              "std": 0.0019302326373718307
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.21109809666813817,
+              "std": 0.005083856003671884
+            },
+            "one_time_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "elapsed_seconds": {
+              "mean": 0.4377810579996246,
+              "std": 0.017447530671686626
+            },
+            "amortized_seconds": {
+              "mean": 0.5564384863343245,
+              "std": 0.0047861379880377725
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.575813000887737,
+              "std": 0.18371949305176796
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05553624367166776,
+              "std": 0.001736531741234278
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05170541305334256,
+              "std": 0.0011855057831600677
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20908597000137283,
+              "std": 0.0036827679181540784
+            },
+            "one_time_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "elapsed_seconds": {
+              "mean": 0.8687371083360631,
+              "std": 0.022108648531081836
+            },
+            "amortized_seconds": {
+              "mean": 0.381756164834466,
+              "std": 0.0032911403529644395
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.6074233420451005,
+              "std": 0.11939377691722382
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05516511200888393,
+              "std": 0.0011463777846187346
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05132558411019595,
+              "std": 0.0010789104476708433
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20665869982622098,
+              "std": 0.004678707362107045
+            },
+            "one_time_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "elapsed_seconds": {
+              "mean": 1.7100586650097587,
+              "std": 0.032642163891804715
+            },
+            "amortized_seconds": {
+              "mean": 0.2929937972427676,
+              "std": 0.004106917762336575
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.679899227403291,
+              "std": 0.08891742120005261
+            },
+            "serving_peak_allocated_bytes_max": 9830831104,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05444625549231811,
+              "std": 0.0014883705999922435
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.050789927611024015,
+              "std": 0.0012238000288059922
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20516369999677408,
+              "std": 0.002604759226195539
+            },
+            "one_time_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "elapsed_seconds": {
+              "mean": 3.411717636345808,
+              "std": 0.04127219624364987
+            },
+            "amortized_seconds": {
+              "mean": 0.24833124870504739,
+              "std": 0.0023070631439581534
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.6904023656257605,
+              "std": 0.056418595353515635
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05358562065521255,
+              "std": 0.0005601101646193693
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.050321271114322975,
+              "std": 0.0006696528772223606
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20491801899819015,
+              "std": 0.0024030255349002092
+            },
+            "one_time_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "elapsed_seconds": {
+              "mean": 6.787653706007404,
+              "std": 0.06886207179616062
+            },
+            "amortized_seconds": {
+              "mean": 0.22650179335232679,
+              "std": 0.0022552962790348455
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.714924714629428,
+              "std": 0.047576976343011536
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.6906807793323727,
+              "std": 0.004763432852393138
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10714463232,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05361700449429918,
+              "std": 0.0006366048451096127
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.050303166834055446,
+              "std": 0.0006452617737917137
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          }
+        },
+        "8": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20389199435400465,
+              "std": 0.004378805578171799
+            },
+            "one_time_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "elapsed_seconds": {
+              "mean": 0.20764303699252196,
+              "std": 0.004516029451966347
+            },
+            "amortized_seconds": {
+              "mean": 0.9085685186728369,
+              "std": 0.006109325677738707
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.818220712506398,
+              "std": 0.10407946415763288
+            },
+            "serving_peak_allocated_bytes_max": 9829499904,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.052831645346789934,
+              "std": 0.0007694890450145769
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05020434622161297,
+              "std": 0.001199540628505048
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20386682250925028,
+              "std": 0.003448663543086869
+            },
+            "one_time_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "elapsed_seconds": {
+              "mean": 0.4159697499999311,
+              "std": 0.007705918176519251
+            },
+            "amortized_seconds": {
+              "mean": 0.5562050846686665,
+              "std": 0.004691828361422331
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.809701983241312,
+              "std": 0.0896167853006036
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.0538358440050312,
+              "std": 0.0013276644608566765
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04986110583478067,
+              "std": 0.0007434635841614141
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20167391533323098,
+              "std": 0.001819932150247433
+            },
+            "one_time_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "elapsed_seconds": {
+              "mean": 0.8292841029954919,
+              "std": 0.009741019245254591
+            },
+            "amortized_seconds": {
+              "mean": 0.37784304641293903,
+              "std": 0.0028407002041280697
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.8241084446360345,
+              "std": 0.05712395454761266
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05299738182414634,
+              "std": 0.0008402624240457167
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.0493511423895446,
+              "std": 0.0003278151053451742
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.2020425774923448,
+              "std": 0.0022141008025596373
+            },
+            "one_time_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "elapsed_seconds": {
+              "mean": 1.6729009636619594,
+              "std": 0.011194888853760085
+            },
+            "amortized_seconds": {
+              "mean": 0.29012714303219883,
+              "std": 0.002832912652337859
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.782327131430599,
+              "std": 0.03212787822145055
+            },
+            "serving_peak_allocated_bytes_max": 9830831104,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05321328066444645,
+              "std": 0.0007227975605950245
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04950812666761017,
+              "std": 0.0005053573777335721
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20300900466099847,
+              "std": 0.0014676484869312904
+            },
+            "one_time_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "elapsed_seconds": {
+              "mean": 3.3442594326625112,
+              "std": 0.024458931969993256
+            },
+            "amortized_seconds": {
+              "mean": 0.2470512874309255,
+              "std": 0.0017967558089075513
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.784574786896471,
+              "std": 0.03513509252337888
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05286598316646026,
+              "std": 0.00032127662063628803
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.0497982267180406,
+              "std": 0.0004338664997651875
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20270488132276418,
+              "std": 0.0014968613696782187
+            },
+            "one_time_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "elapsed_seconds": {
+              "mean": 6.685394877005213,
+              "std": 0.03983929691705238
+            },
+            "amortized_seconds": {
+              "mean": 0.22472602270772768,
+              "std": 0.0016638741682937436
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.7867227998450055,
+              "std": 0.028416302609613208
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7046765243188323,
+              "std": 0.005350101453699245
+            },
+            "adapter_generation_peak_allocated_bytes_max": 11577329664,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05281748316580585,
+              "std": 0.0004408853284176882
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04972561766529301,
+              "std": 0.0003941215974716729
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          }
+        },
+        "16": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20293706834005812,
+              "std": 0.0008239863791714943
+            },
+            "one_time_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "elapsed_seconds": {
+              "mean": 0.20702048833481967,
+              "std": 0.0007459379524332217
+            },
+            "amortized_seconds": {
+              "mean": 0.9550150343372176,
+              "std": 0.004158601300000516
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.8305024746679734,
+              "std": 0.01740258723342323
+            },
+            "serving_peak_allocated_bytes_max": 9829499904,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05309093933707724,
+              "std": 0.00016413963857507188
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04979767133287775,
+              "std": 0.0002351451145708076
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 66,
+            "break_even_reason": null
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.2034882973336304,
+              "std": 0.0015451701345108732
+            },
+            "one_time_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "elapsed_seconds": {
+              "mean": 0.4149571350038362,
+              "std": 0.003069677043506397
+            },
+            "amortized_seconds": {
+              "mean": 0.5795272803322101,
+              "std": 0.0024975097734080934
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.8200376258987765,
+              "std": 0.03551005951674159
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05275479200160286,
+              "std": 4.606384905937839e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.050092557833219566,
+              "std": 0.0004957395965340885
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 75,
+            "break_even_reason": null
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20307033349915096,
+              "std": 0.000892090866530867
+            },
+            "one_time_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "elapsed_seconds": {
+              "mean": 0.8362291513282495,
+              "std": 0.0022989277951672724
+            },
+            "amortized_seconds": {
+              "mean": 0.39108982499844086,
+              "std": 0.0014591062237580762
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.783414041209869,
+              "std": 0.013164472797573818
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.0529894233380522,
+              "std": 0.00020152034288821097
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04983846277819895,
+              "std": 0.00010845114535092443
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 73,
+            "break_even_reason": null
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20337754333255967,
+              "std": 0.001312640819573695
+            },
+            "one_time_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "elapsed_seconds": {
+              "mean": 1.6692655986601797,
+              "std": 0.008120693841309827
+            },
+            "amortized_seconds": {
+              "mean": 0.29738728908220463,
+              "std": 0.0014281035345375804
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.792640025653639,
+              "std": 0.023288968328854416
+            },
+            "serving_peak_allocated_bytes_max": 9830831104,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.053053490332483,
+              "std": 0.0005579353673786788
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04989011694366733,
+              "std": 0.00012205162826384386
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 76,
+            "break_even_reason": null
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20304638916665377,
+              "std": 0.0007787475380647285
+            },
+            "one_time_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "elapsed_seconds": {
+              "mean": 3.3494071373327947,
+              "std": 0.01050251661287579
+            },
+            "amortized_seconds": {
+              "mean": 0.25005126204147626,
+              "std": 0.0008712900624090098
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.7770118195602125,
+              "std": 0.014994868632488572
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.053031517828154996,
+              "std": 0.00032976197880681585
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.0498280804442604,
+              "std": 6.837746525526335e-05
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 73,
+            "break_even_reason": null
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.2028211944901462,
+              "std": 0.0004526166299976755
+            },
+            "one_time_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "elapsed_seconds": {
+              "mean": 6.696081068327961,
+              "std": 0.02331718313409682
+            },
+            "amortized_seconds": {
+              "mean": 0.22632363092755745,
+              "std": 0.0005084479267038802
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.778972537344739,
+              "std": 0.01662011345452724
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7520779659971595,
+              "std": 0.004004316404071394
+            },
+            "adapter_generation_peak_allocated_bytes_max": 13267237888,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.052951196164940484,
+              "std": 0.00018312776048619954
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04977452594094858,
+              "std": 3.1519353025381796e-05
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 73,
+            "break_even_reason": null
+          }
+        },
+        "24": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20159019366838038,
+              "std": 0.0009508868165231211
+            },
+            "one_time_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "elapsed_seconds": {
+              "mean": 0.20848939000279643,
+              "std": 0.00300621732333876
+            },
+            "amortized_seconds": {
+              "mean": 1.0376109963302345,
+              "std": 0.01190248459973522
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.797401773769386,
+              "std": 0.06898349334566252
+            },
+            "serving_peak_allocated_bytes_max": 9829499904,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.052653934670767434,
+              "std": 0.0004899587638280561
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04950046089167396,
+              "std": 0.0001678812888110218
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 14,
+            "break_even_reason": null
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20132392783610462,
+              "std": 0.0009684429798220889
+            },
+            "one_time_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "elapsed_seconds": {
+              "mean": 0.4136683290028789,
+              "std": 0.0028547274788741552
+            },
+            "amortized_seconds": {
+              "mean": 0.6193343291670317,
+              "std": 0.005652232777082624
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.835022241185377,
+              "std": 0.03347843514670147
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05234160150090853,
+              "std": 0.00036854854328621035
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04951139816775038,
+              "std": 0.00024893065589725574
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 14,
+            "break_even_reason": null
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.202517240162706,
+              "std": 0.0010484864616131409
+            },
+            "one_time_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "elapsed_seconds": {
+              "mean": 0.8382190409950757,
+              "std": 0.005502997132135595
+            },
+            "amortized_seconds": {
+              "mean": 0.4115224408281695,
+              "std": 0.0025221003997961218
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.772228127140995,
+              "std": 0.0313440076948242
+            },
+            "serving_peak_allocated_bytes_max": 9829528064,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.0523781958327163,
+              "std": 0.000371045701892429
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04985713127987563,
+              "std": 0.00032031615009221086
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 14,
+            "break_even_reason": null
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20229733066419917,
+              "std": 0.001340704580751989
+            },
+            "one_time_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "elapsed_seconds": {
+              "mean": 1.6756269753386732,
+              "std": 0.01329301694272783
+            },
+            "amortized_seconds": {
+              "mean": 0.3067999309969309,
+              "std": 0.0010848952369587048
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.774632228324769,
+              "std": 0.037806775448456786
+            },
+            "serving_peak_allocated_bytes_max": 9830831104,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05245206499724494,
+              "std": 0.0003613614069672973
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.049806099223335176,
+              "std": 0.00040841103676493026
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 14,
+            "break_even_reason": null
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.2028595589993832,
+              "std": 0.0013761503630027947
+            },
+            "one_time_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "elapsed_seconds": {
+              "mean": 3.3551096903296034,
+              "std": 0.024326862579796445
+            },
+            "amortized_seconds": {
+              "mean": 0.2551108591657491,
+              "std": 0.0011489441656883758
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.769095022962314,
+              "std": 0.034403355710213135
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.0526288275141269,
+              "std": 0.00032778806253994385
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04980501166493114,
+              "std": 0.00037813549373932794
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 15,
+            "break_even_reason": null
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20307652133730394,
+              "std": 0.001382192970865055
+            },
+            "one_time_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "elapsed_seconds": {
+              "mean": 6.713903372340913,
+              "std": 0.0506211928225639
+            },
+            "amortized_seconds": {
+              "mean": 0.2292021714204869,
+              "std": 0.0014105986814512421
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.766498854105862,
+              "std": 0.035810000284443866
+            },
+            "serving_peak_allocated_bytes_max": 9832162304,
+            "resident_serving_allocated_bytes": 9802724352,
+            "resident_modules": [
+              "base_model",
+              "hypernet",
+              "ctx_encoder"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8360208026618542,
+              "std": 0.012681307300212094
+            },
+            "adapter_generation_peak_allocated_bytes_max": 15281697792,
+            "handoff_seconds": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "handoff_peak_allocated_bytes_max": null,
+            "ttft_p50_seconds": {
+              "mean": 0.05270006683228227,
+              "std": 0.0002632599788956644
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04993434861373519,
+              "std": 0.0003444895867234214
+            },
+            "stored_adapter_bytes": null,
+            "combined_rank": null,
+            "release": "resident",
+            "break_even_requests": 15,
+            "break_even_reason": null
+          }
+        }
+      }
+    },
+    "D": {
+      "model_load_seconds": 15.358518368011573,
+      "load_phase": {
+        "phase": "model_load",
+        "allocated_bytes": 9782916096,
+        "reserved_bytes": 16120807424,
+        "peak_allocated_bytes": 11939850240,
+        "resident_modules": [
+          "base_model",
+          "hypernet",
+          "ctx_encoder"
+        ],
+        "peak_is_kv_cache": false,
+        "note": "peak_allocated_bytes is the CUDA caching-allocator high-water mark for that phase, including weights already resident. It is not KV-cache memory. kv_cache_bytes_theoretical is the separate logical cache size."
+      },
+      "attention": "flash_attention_2",
+      "base_dtype": "torch.bfloat16",
+      "hypernet_dtype": "torch.float32",
+      "checkpoint_reloads": 0,
+      "by_size": {
+        "4": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20413625833073942,
+              "std": 0.003161329849650529
+            },
+            "one_time_seconds": {
+              "mean": 1.5111158139964875,
+              "std": 0.11799461146010287
+            },
+            "elapsed_seconds": {
+              "mean": 0.20626677800707208,
+              "std": 0.00291262443276815
+            },
+            "amortized_seconds": {
+              "mean": 1.715252072327227,
+              "std": 0.12114406584533167
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.84904785444267,
+              "std": 0.0678005375272291
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7022465969979143,
+              "std": 0.006320457123533696
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10704239616,
+            "handoff_seconds": {
+              "mean": 0.8088692169985734,
+              "std": 0.12364811647894691
+            },
+            "handoff_peak_allocated_bytes_max": 9830839808,
+            "ttft_p50_seconds": {
+              "mean": 0.05246901567443274,
+              "std": 7.676930491930097e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.050412109108745225,
+              "std": 0.0010386084504488851
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20314304566515298,
+              "std": 0.0020134357837011748
+            },
+            "one_time_seconds": {
+              "mean": 1.5111158139964875,
+              "std": 0.11799461146010287
+            },
+            "elapsed_seconds": {
+              "mean": 0.4102142050105613,
+              "std": 0.0038225595139489573
+            },
+            "amortized_seconds": {
+              "mean": 0.9587009526633968,
+              "std": 0.060730656041673006
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.875925753268311,
+              "std": 0.04552186610222384
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7022465969979143,
+              "std": 0.006320457123533696
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10704239616,
+            "handoff_seconds": {
+              "mean": 0.8088692169985734,
+              "std": 0.12364811647894691
+            },
+            "handoff_peak_allocated_bytes_max": 9830839808,
+            "ttft_p50_seconds": {
+              "mean": 0.05199124833840566,
+              "std": 0.00015869118977909904
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05023880394421414,
+              "std": 0.0006187079943609831
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.202703117999287,
+              "std": 0.0006275358708306067
+            },
+            "one_time_seconds": {
+              "mean": 1.5111158139964875,
+              "std": 0.11799461146010287
+            },
+            "elapsed_seconds": {
+              "mean": 0.8320041676731004,
+              "std": 0.011893664602938397
+            },
+            "amortized_seconds": {
+              "mean": 0.5804820714984089,
+              "std": 0.02971490348052024
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.808644147569656,
+              "std": 0.06827111743802029
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7022465969979143,
+              "std": 0.006320457123533696
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10704239616,
+            "handoff_seconds": {
+              "mean": 0.8088692169985734,
+              "std": 0.12364811647894691
+            },
+            "handoff_peak_allocated_bytes_max": 9830839808,
+            "ttft_p50_seconds": {
+              "mean": 0.05188340499686698,
+              "std": 0.00035599197976974125
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.0499789939462466,
+              "std": 0.0001665839142166914
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20231592900139125,
+              "std": 0.0008255326300548324
+            },
+            "one_time_seconds": {
+              "mean": 1.5111158139964875,
+              "std": 0.11799461146010287
+            },
+            "elapsed_seconds": {
+              "mean": 1.6503283216637403,
+              "std": 0.01813526300919136
+            },
+            "amortized_seconds": {
+              "mean": 0.3912054057509522,
+              "std": 0.015352226379723895
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.848103681842982,
+              "std": 0.053091910148672816
+            },
+            "serving_peak_allocated_bytes_max": 5285905920,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7022465969979143,
+              "std": 0.006320457123533696
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10704239616,
+            "handoff_seconds": {
+              "mean": 0.8088692169985734,
+              "std": 0.12364811647894691
+            },
+            "handoff_peak_allocated_bytes_max": 9830839808,
+            "ttft_p50_seconds": {
+              "mean": 0.05174282365866626,
+              "std": 0.0003498967010312712
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04994665600113674,
+              "std": 0.00022855857362306177
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20247541500430088,
+              "std": 0.0005705863199763891
+            },
+            "one_time_seconds": {
+              "mean": 1.5111158139964875,
+              "std": 0.11799461146010287
+            },
+            "elapsed_seconds": {
+              "mean": 3.308224427329454,
+              "std": 0.021588712568597027
+            },
+            "amortized_seconds": {
+              "mean": 0.29692015337908134,
+              "std": 0.00782779662936716
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.836637196003671,
+              "std": 0.03155932509662385
+            },
+            "serving_peak_allocated_bytes_max": 5287237120,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7022465969979143,
+              "std": 0.006320457123533696
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10704239616,
+            "handoff_seconds": {
+              "mean": 0.8088692169985734,
+              "std": 0.12364811647894691
+            },
+            "handoff_peak_allocated_bytes_max": 9830839808,
+            "ttft_p50_seconds": {
+              "mean": 0.051828640993335284,
+              "std": 0.00023291827135680756
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05000963266744899,
+              "std": 0.0001531277412800783
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20239774516570228,
+              "std": 0.0006431460141645641
+            },
+            "one_time_seconds": {
+              "mean": 1.5111158139964875,
+              "std": 0.11799461146010287
+            },
+            "elapsed_seconds": {
+              "mean": 6.604759661015123,
+              "std": 0.03443523419607233
+            },
+            "amortized_seconds": {
+              "mean": 0.2496201143530925,
+              "std": 0.004262281803485072
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.8451224850640395,
+              "std": 0.025251690495037688
+            },
+            "serving_peak_allocated_bytes_max": 5287237120,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7022465969979143,
+              "std": 0.006320457123533696
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10704239616,
+            "handoff_seconds": {
+              "mean": 0.8088692169985734,
+              "std": 0.12364811647894691
+            },
+            "handoff_peak_allocated_bytes_max": 9830839808,
+            "ttft_p50_seconds": {
+              "mean": 0.05183889733355803,
+              "std": 0.0002113891460946757
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.049976399001833566,
+              "std": 0.00017600359487924804
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          }
+        },
+        "8": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20130049034681483,
+              "std": 0.0007455878441270015
+            },
+            "one_time_seconds": {
+              "mean": 1.3228745116697003,
+              "std": 0.020798031183976117
+            },
+            "elapsed_seconds": {
+              "mean": 0.20299908232603533,
+              "std": 0.0007899040237553009
+            },
+            "amortized_seconds": {
+              "mean": 1.5241750020165152,
+              "std": 0.021531368389687694
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.926205118872889,
+              "std": 0.01913969338145361
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7064256380059911,
+              "std": 0.011936065305708536
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10509950464,
+            "handoff_seconds": {
+              "mean": 0.6164488736637092,
+              "std": 0.009380380528969147
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.0515441746780804,
+              "std": 0.00020239857490928273
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04977205978098533,
+              "std": 0.0003008823866861442
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20096952967287507,
+              "std": 0.0011425061526654993
+            },
+            "one_time_seconds": {
+              "mean": 1.3228745116697003,
+              "std": 0.020798031183976117
+            },
+            "elapsed_seconds": {
+              "mean": 0.40579930765670724,
+              "std": 0.002724808545042258
+            },
+            "amortized_seconds": {
+              "mean": 0.8624067855077252,
+              "std": 0.01118335608908462
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.928767656466628,
+              "std": 0.033214455363504605
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7064256380059911,
+              "std": 0.011936065305708536
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10509950464,
+            "handoff_seconds": {
+              "mean": 0.6164488736637092,
+              "std": 0.009380380528969147
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.05177604550650964,
+              "std": 0.0005124433795455324
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04958592322266971,
+              "std": 0.0003015985508274203
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20098985217434043,
+              "std": 0.0006583665073537085
+            },
+            "one_time_seconds": {
+              "mean": 1.3228745116697003,
+              "std": 0.020798031183976117
+            },
+            "elapsed_seconds": {
+              "mean": 0.822548978991108,
+              "std": 0.004028430401794643
+            },
+            "amortized_seconds": {
+              "mean": 0.5317084800917655,
+              "std": 0.005833536031816054
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.8630493077149035,
+              "std": 0.023890932299763232
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7064256380059911,
+              "std": 0.011936065305708536
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10509950464,
+            "handoff_seconds": {
+              "mean": 0.6164488736637092,
+              "std": 0.009380380528969147
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.051668724835811496,
+              "std": 0.00015183592695647974
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.0496486069993504,
+              "std": 0.0002170257050646008
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20145131967243893,
+              "std": 0.0009521050419723111
+            },
+            "one_time_seconds": {
+              "mean": 1.3228745116697003,
+              "std": 0.020798031183976117
+            },
+            "elapsed_seconds": {
+              "mean": 1.6370393176524278,
+              "std": 0.007624098408582273
+            },
+            "amortized_seconds": {
+              "mean": 0.36681063363115146,
+              "std": 0.0035434515190919365
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.886977028999709,
+              "std": 0.022762281862477977
+            },
+            "serving_peak_allocated_bytes_max": 5285905920,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7064256380059911,
+              "std": 0.011936065305708536
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10509950464,
+            "handoff_seconds": {
+              "mean": 0.6164488736637092,
+              "std": 0.009380380528969147
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.051743467833148316,
+              "std": 0.00014144749046146802
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.0496783644468653,
+              "std": 0.00024706523483410093
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20188917983614374,
+              "std": 0.0010548237157095577
+            },
+            "one_time_seconds": {
+              "mean": 1.3228745116697003,
+              "std": 0.020798031183976117
+            },
+            "elapsed_seconds": {
+              "mean": 3.2948971893153307,
+              "std": 0.01003637194586722
+            },
+            "amortized_seconds": {
+              "mean": 0.2845688368155,
+              "std": 0.002345497261291675
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.85603866159164,
+              "std": 0.014760043705659668
+            },
+            "serving_peak_allocated_bytes_max": 5287237120,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7064256380059911,
+              "std": 0.011936065305708536
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10509950464,
+            "handoff_seconds": {
+              "mean": 0.6164488736637092,
+              "std": 0.009380380528969147
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.051795567997032776,
+              "std": 9.708108310043712e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.049730977166392326,
+              "std": 0.0002851413405646149
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20114451200546077,
+              "std": 0.0004981379284611202
+            },
+            "one_time_seconds": {
+              "mean": 1.3228745116697003,
+              "std": 0.020798031183976117
+            },
+            "elapsed_seconds": {
+              "mean": 6.554112113662995,
+              "std": 0.02025149365966776
+            },
+            "amortized_seconds": {
+              "mean": 0.2424843404951389,
+              "std": 0.0011395149844522711
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.882477490508319,
+              "std": 0.015053963714068443
+            },
+            "serving_peak_allocated_bytes_max": 5287237120,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.7064256380059911,
+              "std": 0.011936065305708536
+            },
+            "adapter_generation_peak_allocated_bytes_max": 10509950464,
+            "handoff_seconds": {
+              "mean": 0.6164488736637092,
+              "std": 0.009380380528969147
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.0515630223332361,
+              "std": 7.889544078059512e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.049642158445850425,
+              "std": 0.00017946476707259303
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": null,
+            "break_even_reason": "warm_d2l_not_faster_than_full_prompt"
+          }
+        },
+        "16": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.2016386010024386,
+              "std": 0.0015068670447837716
+            },
+            "one_time_seconds": {
+              "mean": 1.3703593260045939,
+              "std": 0.0009441023703929583
+            },
+            "elapsed_seconds": {
+              "mean": 0.20373099700858197,
+              "std": 0.0016104870010616374
+            },
+            "amortized_seconds": {
+              "mean": 1.5719979270070326,
+              "std": 0.0013370756626269523
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.908738295144944,
+              "std": 0.03858890798239536
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.745776088006096,
+              "std": 0.005835771219943779
+            },
+            "adapter_generation_peak_allocated_bytes_max": 12199858688,
+            "handoff_seconds": {
+              "mean": 0.624583237998498,
+              "std": 0.004926024823852805
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.05220301132067107,
+              "std": 0.0009046290596534136
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04967043022366447,
+              "std": 0.00020409428461588345
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 108,
+            "break_even_reason": null
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.2010733263353662,
+              "std": 0.0011873200762020765
+            },
+            "one_time_seconds": {
+              "mean": 1.3703593260045939,
+              "std": 0.0009441023703929583
+            },
+            "elapsed_seconds": {
+              "mean": 0.4062316690105945,
+              "std": 0.002454589569339321
+            },
+            "amortized_seconds": {
+              "mean": 0.8862529893376632,
+              "std": 0.0013661065021724683
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.923479169875178,
+              "std": 0.029805819924608883
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.745776088006096,
+              "std": 0.005835771219943779
+            },
+            "adapter_generation_peak_allocated_bytes_max": 12199858688,
+            "handoff_seconds": {
+              "mean": 0.624583237998498,
+              "std": 0.004926024823852805
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.051701628496327125,
+              "std": 0.0004784156885422415
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.0496467651116998,
+              "std": 0.00024391375854243384
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 110,
+            "break_even_reason": null
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20027459083939902,
+              "std": 0.0009466044063177985
+            },
+            "one_time_seconds": {
+              "mean": 1.3703593260045939,
+              "std": 0.0009441023703929583
+            },
+            "elapsed_seconds": {
+              "mean": 0.8211915009984901,
+              "std": 0.005463203293690498
+            },
+            "amortized_seconds": {
+              "mean": 0.5428644223405475,
+              "std": 0.0009079625443823566
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.871186516297024,
+              "std": 0.03239288247919808
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.745776088006096,
+              "std": 0.005835771219943779
+            },
+            "adapter_generation_peak_allocated_bytes_max": 12199858688,
+            "handoff_seconds": {
+              "mean": 0.624583237998498,
+              "std": 0.004926024823852805
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.05128286366622584,
+              "std": 0.00042446287597549333
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04955542650228987,
+              "std": 0.0002335450178541696
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 105,
+            "break_even_reason": null
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20064679117058404,
+              "std": 0.0007312845755308462
+            },
+            "one_time_seconds": {
+              "mean": 1.3703593260045939,
+              "std": 0.0009441023703929583
+            },
+            "elapsed_seconds": {
+              "mean": 1.6363525973283686,
+              "std": 0.0067685215281132445
+            },
+            "amortized_seconds": {
+              "mean": 0.3719417069211583,
+              "std": 0.0006963468445175562
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.889005649847125,
+              "std": 0.020254629569927855
+            },
+            "serving_peak_allocated_bytes_max": 5285905920,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.745776088006096,
+              "std": 0.005835771219943779
+            },
+            "adapter_generation_peak_allocated_bytes_max": 12199858688,
+            "handoff_seconds": {
+              "mean": 0.624583237998498,
+              "std": 0.004926024823852805
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.05119885632787676,
+              "std": 0.0003248496989065601
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04960978583322786,
+              "std": 0.00024085981243431333
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 109,
+            "break_even_reason": null
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20125429066926395,
+              "std": 0.0012855355475393916
+            },
+            "one_time_seconds": {
+              "mean": 1.3703593260045939,
+              "std": 0.0009441023703929583
+            },
+            "elapsed_seconds": {
+              "mean": 3.2999243916613827,
+              "std": 0.009669933518076762
+            },
+            "amortized_seconds": {
+              "mean": 0.2869017485445511,
+              "std": 0.0012827986389445981
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.848637544227881,
+              "std": 0.014198524232271909
+            },
+            "serving_peak_allocated_bytes_max": 5287237120,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.745776088006096,
+              "std": 0.005835771219943779
+            },
+            "adapter_generation_peak_allocated_bytes_max": 12199858688,
+            "handoff_seconds": {
+              "mean": 0.624583237998498,
+              "std": 0.004926024823852805
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.0513311818309982,
+              "std": 0.0003239028300069329
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04966494889231399,
+              "std": 0.000232686901302577
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 113,
+            "break_even_reason": null
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20087046299886424,
+              "std": 0.0010781415956300636
+            },
+            "one_time_seconds": {
+              "mean": 1.3703593260045939,
+              "std": 0.0009441023703929583
+            },
+            "elapsed_seconds": {
+              "mean": 6.593299289340696,
+              "std": 0.028135222942873475
+            },
+            "amortized_seconds": {
+              "mean": 0.2436941919365078,
+              "std": 0.001069193696080107
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.853500468782856,
+              "std": 0.020657106662310375
+            },
+            "serving_peak_allocated_bytes_max": 5287237120,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.745776088006096,
+              "std": 0.005835771219943779
+            },
+            "adapter_generation_peak_allocated_bytes_max": 12199858688,
+            "handoff_seconds": {
+              "mean": 0.624583237998498,
+              "std": 0.004926024823852805
+            },
+            "handoff_peak_allocated_bytes_max": 8773684224,
+            "ttft_p50_seconds": {
+              "mean": 0.051472593001866095,
+              "std": 0.0003732892280677893
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04962873861141917,
+              "std": 0.00029237115539471585
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 112,
+            "break_even_reason": null
+          }
+        },
+        "24": {
+          "1": {
+            "request_count": 1,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20418701732220748,
+              "std": 0.0005548346112483023
+            },
+            "one_time_seconds": {
+              "mean": 1.4438807026599534,
+              "std": 0.006061451317663733
+            },
+            "elapsed_seconds": {
+              "mean": 0.20680812733674733,
+              "std": 0.0004402400462476455
+            },
+            "amortized_seconds": {
+              "mean": 1.648067719982161,
+              "std": 0.006107708312716127
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.835421852913252,
+              "std": 0.010308658523652632
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8227201759970436,
+              "std": 0.005380084181758699
+            },
+            "adapter_generation_peak_allocated_bytes_max": 14215490048,
+            "handoff_seconds": {
+              "mean": 0.6211605266629098,
+              "std": 0.002734511804850197
+            },
+            "handoff_peak_allocated_bytes_max": 8773733376,
+            "ttft_p50_seconds": {
+              "mean": 0.05243485566461459,
+              "std": 0.0012160552171723935
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05043421799847339,
+              "std": 0.0005673043703257786
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 25,
+            "break_even_reason": null
+          },
+          "2": {
+            "request_count": 2,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.2029646474935968,
+              "std": 0.0002078225959230771
+            },
+            "one_time_seconds": {
+              "mean": 1.4438807026599534,
+              "std": 0.006061451317663733
+            },
+            "elapsed_seconds": {
+              "mean": 0.4111204866688543,
+              "std": 0.0004728570118592468
+            },
+            "amortized_seconds": {
+              "mean": 0.9249049988235735,
+              "std": 0.003220254331296779
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.864760353908581,
+              "std": 0.005592021693118899
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8227201759970436,
+              "std": 0.005380084181758699
+            },
+            "adapter_generation_peak_allocated_bytes_max": 14215490048,
+            "handoff_seconds": {
+              "mean": 0.6211605266629098,
+              "std": 0.002734511804850197
+            },
+            "handoff_peak_allocated_bytes_max": 8773733376,
+            "ttft_p50_seconds": {
+              "mean": 0.051995315501699224,
+              "std": 0.000698910473762397
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.050174258885413624,
+              "std": 0.00024594098357926393
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 25,
+            "break_even_reason": null
+          },
+          "4": {
+            "request_count": 4,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20250850683563235,
+              "std": 0.0005108920111395575
+            },
+            "one_time_seconds": {
+              "mean": 1.4438807026599534,
+              "std": 0.006061451317663733
+            },
+            "elapsed_seconds": {
+              "mean": 0.8322964056763643,
+              "std": 0.0065356910500668
+            },
+            "amortized_seconds": {
+              "mean": 0.5634786825006207,
+              "std": 0.0013635079005649357
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.8062779327708185,
+              "std": 0.037922407749763035
+            },
+            "serving_peak_allocated_bytes_max": 5284574720,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8227201759970436,
+              "std": 0.005380084181758699
+            },
+            "adapter_generation_peak_allocated_bytes_max": 14215490048,
+            "handoff_seconds": {
+              "mean": 0.6211605266629098,
+              "std": 0.002734511804850197
+            },
+            "handoff_peak_allocated_bytes_max": 8773733376,
+            "ttft_p50_seconds": {
+              "mean": 0.05177960067521781,
+              "std": 0.0003552682515485041
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.050056640110496015,
+              "std": 0.00023220141614787416
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 25,
+            "break_even_reason": null
+          },
+          "8": {
+            "request_count": 8,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.2027513675032727,
+              "std": 0.0003481300107079986
+            },
+            "one_time_seconds": {
+              "mean": 1.4438807026599534,
+              "std": 0.006061451317663733
+            },
+            "elapsed_seconds": {
+              "mean": 1.6559172603301704,
+              "std": 0.008619673757576074
+            },
+            "amortized_seconds": {
+              "mean": 0.38323645533576683,
+              "std": 0.0007624144072183474
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.831290402994516,
+              "std": 0.02519458450815442
+            },
+            "serving_peak_allocated_bytes_max": 5285905920,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8227201759970436,
+              "std": 0.005380084181758699
+            },
+            "adapter_generation_peak_allocated_bytes_max": 14215490048,
+            "handoff_seconds": {
+              "mean": 0.6211605266629098,
+              "std": 0.002734511804850197
+            },
+            "handoff_peak_allocated_bytes_max": 8773733376,
+            "ttft_p50_seconds": {
+              "mean": 0.05193141566996928,
+              "std": 0.00037464881180993774
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.05004025072169801,
+              "std": 6.1807417253851e-05
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 25,
+            "break_even_reason": null
+          },
+          "16": {
+            "request_count": 16,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20288366100673252,
+              "std": 0.0001313768982490552
+            },
+            "one_time_seconds": {
+              "mean": 1.4438807026599534,
+              "std": 0.006061451317663733
+            },
+            "elapsed_seconds": {
+              "mean": 3.3271691260063867,
+              "std": 0.01597116368234763
+            },
+            "amortized_seconds": {
+              "mean": 0.29312620492297964,
+              "std": 0.00043450628226031725
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.809003843127154,
+              "std": 0.023111376312410368
+            },
+            "serving_peak_allocated_bytes_max": 5287237120,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8227201759970436,
+              "std": 0.005380084181758699
+            },
+            "adapter_generation_peak_allocated_bytes_max": 14215490048,
+            "handoff_seconds": {
+              "mean": 0.6211605266629098,
+              "std": 0.002734511804850197
+            },
+            "handoff_peak_allocated_bytes_max": 8773733376,
+            "ttft_p50_seconds": {
+              "mean": 0.05191979000422483,
+              "std": 8.908163772884788e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.050055295222490616,
+              "std": 4.3628796823315876e-05
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 25,
+            "break_even_reason": null
+          },
+          "32": {
+            "request_count": 32,
+            "trials": 3,
+            "warm_median_total": {
+              "mean": 0.20241239600485036,
+              "std": 0.0004919695388694722
+            },
+            "one_time_seconds": {
+              "mean": 1.4438807026599534,
+              "std": 0.006061451317663733
+            },
+            "elapsed_seconds": {
+              "mean": 6.628621708669622,
+              "std": 0.010724167546784092
+            },
+            "amortized_seconds": {
+              "mean": 0.2475336679629739,
+              "std": 0.0003605602208684578
+            },
+            "throughput_requests_per_second": {
+              "mean": 4.827562210163067,
+              "std": 0.0078016538716185494
+            },
+            "serving_peak_allocated_bytes_max": 5287237120,
+            "resident_serving_allocated_bytes": 5276969472,
+            "resident_modules": [
+              "base_model",
+              "retained_adapter"
+            ],
+            "adapter_generation_seconds": {
+              "mean": 0.8227201759970436,
+              "std": 0.005380084181758699
+            },
+            "adapter_generation_peak_allocated_bytes_max": 14215490048,
+            "handoff_seconds": {
+              "mean": 0.6211605266629098,
+              "std": 0.002734511804850197
+            },
+            "handoff_peak_allocated_bytes_max": 8773733376,
+            "ttft_p50_seconds": {
+              "mean": 0.05185406300006434,
+              "std": 5.601846679688951e-05
+            },
+            "tpot_p50_seconds": {
+              "mean": 0.04990812827600166,
+              "std": 0.00012993935476016195
+            },
+            "stored_adapter_bytes": 19169280,
+            "combined_rank": 16,
+            "release": "moved_to_cpu",
+            "break_even_requests": 25,
+            "break_even_reason": null
+          }
+        }
+      }
+    }
+  },
+  "finished_at_utc": "2026-12-14T22:14:34.735631+00:00"
+}

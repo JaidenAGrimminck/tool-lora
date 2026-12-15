@@ -1,0 +1,91 @@
+{
+  "experiment_id": "setup3_amortized_5000",
+  "stack_note": "Base weights are bfloat16 and the hypernetwork stays float32, matching eval_adapter. Attention is flash_attention_2 unless --no-flash-attn. The chat wrap is eval_adapter's empty system turn and the repo jinja template. This is not the published 89.0625% eager Hub-template setup-1 number.",
+  "memory_note": "peak_allocated_bytes is the CUDA caching-allocator high-water mark for that phase, including weights already resident. It is not KV-cache memory. kv_cache_bytes_theoretical is the separate logical cache size.",
+  "accuracy_note": "Serving rows repeat one fixed catalog and are not independent accuracy observations. accuracy_reportable is false and no accuracy is aggregated.",
+  "execution_mode": "sequential_requests",
+  "prefix_caching": false,
+  "batch_size": 1,
+  "configs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "condition": "random_anonymous",
+  "sizes": [
+    4,
+    8,
+    16,
+    24
+  ],
+  "request_counts": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "request_counts_are_prefixes": true,
+  "warmup": 2,
+  "trials": 3,
+  "seed": 5470,
+  "limit": null,
+  "workload_sha256": "bbb3706d475a7a558ab8fbf4234880c0eebf2682527f37e53e3b9ed17b38a762",
+  "workload_kind": "synthetic_fixed_catalog",
+  "accuracy_reportable": false,
+  "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-5000/pytorch_model.bin",
+  "base_model": "google/gemma-2-2b-it",
+  "lora_r": 8,
+  "lora_alpha": 45.254833995939045,
+  "use_bias": true,
+  "target_modules": [
+    "down_proj"
+  ],
+  "quantize_ctx_encoder": true,
+  "checkpoint_bytes": 1261017534,
+  "command": "/pscratch/sd/t/tmulo__/tool-lora/tool_selection/benchmark_adapter_reuse.py --checkpoint train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-5000/pytorch_model.bin --data-dir /pscratch/sd/t/tmulo__/tool-lora-data/eval --experiment-id setup3_amortized_5000 --sizes 4 8 16 24 --requests 1 2 4 8 16 32 --trials 3 --warmup 2 --output-root tool_selection/results/",
+  "git_commit": "e187ea48f4be3a6bb5f4f90c0f32371625226567",
+  "git_dirty": true,
+  "data_sha256": {
+    "hard_named_16_tools.jsonl": "a98662832d5bbb23a2cc163c3961c11e4a80b4acb0bf303dafebfbb68b2ebd89",
+    "hard_named_24_tools.jsonl": "9d123e9ce46735f5ede787521c0547cdc1d58998c38dac7f3706127e64da9671",
+    "hard_named_4_tools.jsonl": "a50e6ee715ee9d19376d32d602a01fcd23b98b26d2dab1f573daccf9bcf086b5",
+    "hard_named_8_tools.jsonl": "0d82893cc8d632a37ef7616e828c2596cb15f1e268cda0666bc7ca988d32b483",
+    "random_anonymous_16_tools.jsonl": "56a454e65c773b9d1ef0566c234070684154b3c1bf53505ccd83ab4536e0fd98",
+    "random_anonymous_24_tools.jsonl": "39b1f2b8486218034cd01e79d5c8079d3ee3418ed12f1d001bea679a4138a92f",
+    "random_anonymous_4_tools.jsonl": "0349e3eafef30bba272887cf15bbd469c1ca4e9ab7dba036cddb75da0d2a0f95",
+    "random_anonymous_8_tools.jsonl": "63c531e5e66e94e80216b9312e17310b3c57c7e6027e193862c015b944a2d9ac"
+  },
+  "python": "3.10.22 (main, Oct  9 2026, 15:21:30) [Clang 22.1.3 ]",
+  "torch": "2.6.0+cu124",
+  "transformers": "4.51.3",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "gpu_total_memory_bytes": 85093777408,
+  "platform": "Linux-6.4.0-150600.23.146_15.0.60-cray_shasta_c-x86_64-with-glibc2.38",
+  "slurm_job_id": "63185215",
+  "started_at_utc": "2026-12-14T21:35:24.795674+00:00",
+  "merge": {
+    "merge_status": "matched"
+  },
+  "finished_at_utc": "2026-12-14T22:14:34.735631+00:00",
+  "attention_by_config": {
+    "A": "flash_attention_2",
+    "B": "flash_attention_2",
+    "C": "flash_attention_2",
+    "D": "flash_attention_2"
+  },
+  "base_dtype_by_config": {
+    "A": "torch.bfloat16",
+    "B": "torch.bfloat16",
+    "C": "torch.bfloat16",
+    "D": "torch.bfloat16"
+  },
+  "hypernet_dtype_by_config": {
+    "A": null,
+    "B": "torch.float32",
+    "C": "torch.float32",
+    "D": "torch.float32"
+  }
+}

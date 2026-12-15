@@ -1,0 +1,40 @@
+{
+  "base_model": "google/gemma-2-2b-it",
+  "prompt_version": "adapter_query_only_v1",
+  "internalized_catalog": "hard_named_24_tools.jsonl",
+  "n_per_dataset": 100,
+  "seed": 5470,
+  "datasets": [
+    "arc_challenge"
+  ],
+  "base": {
+    "per_dataset": {
+      "arc_challenge": 0.71
+    },
+    "overall": 0.71
+  },
+  "checkpoints": [
+    {
+      "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-5000/pytorch_model.bin",
+      "step": 5000,
+      "internalize_seconds": 0.8727795710146893,
+      "per_dataset": {
+        "arc_challenge": {
+          "n": 100,
+          "base_accuracy": 0.71,
+          "adapted_accuracy": 0.29,
+          "retention_delta": -0.42
+        }
+      },
+      "adapted_overall": 0.29,
+      "retention_delta_overall": -0.42
+    }
+  ],
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "torch": "2.6.0+cu124",
+  "transformers": "4.51.3",
+  "platform": "Linux-6.4.0-150600.23.146_15.0.60-cray_shasta_c-x86_64-with-glibc2.38",
+  "slurm_job_id": "63138974",
+  "command": "/pscratch/sd/t/tmulo__/tool-lora/tool_selection/eval_retention.py --checkpoint train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-5000/pytorch_model.bin --data-dir /pscratch/sd/t/tmulo__/tool-lora-data/eval --catalog-file hard_named_24_tools.jsonl --datasets arc_challenge --n 100 --output-root tool_selection/results/retention/",
+  "finished_at_utc": "2026-12-14T02:55:26.124824+00:00"
+}

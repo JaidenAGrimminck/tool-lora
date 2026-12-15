@@ -1,0 +1,52 @@
+{
+  "experiment_id": "setup3_5000_steps_batched",
+  "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-5000/pytorch_model.bin",
+  "checkpoint_tag": "checkpoint-5000",
+  "base_model": "google/gemma-2-2b-it",
+  "prompt_version": "adapter_query_only_v1",
+  "selection_mode": "candidate_constrained",
+  "batch_size": 4,
+  "args": {
+    "checkpoint": "train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-5000/pytorch_model.bin",
+    "experiment_id": "setup3_5000_steps_batched",
+    "tag": null,
+    "data_dir": "/pscratch/sd/t/tmulo__/tool-lora-data/eval",
+    "files": [
+      "random_anonymous_4_tools.jsonl",
+      "random_anonymous_8_tools.jsonl",
+      "random_anonymous_16_tools.jsonl",
+      "random_anonymous_24_tools.jsonl",
+      "hard_named_4_tools.jsonl",
+      "hard_named_8_tools.jsonl",
+      "hard_named_16_tools.jsonl",
+      "hard_named_24_tools.jsonl"
+    ],
+    "limit": null,
+    "seed": 5470,
+    "no_flash_attn": false,
+    "batch_size": 4,
+    "output_root": "tool_selection/results"
+  },
+  "command": "/pscratch/sd/t/tmulo__/tool-lora/tool_selection/eval_adapter_batched.py --checkpoint train_outputs/runs/Nov30_11-34-34_nid008496_62315143_34a76975/checkpoint-5000/pytorch_model.bin --experiment-id setup3_5000_steps_batched --data-dir /pscratch/sd/t/tmulo__/tool-lora-data/eval --output-root tool_selection/results/ --batch-size 4",
+  "git_commit": "70c1b2fa46bcee44e9a8dc8b2d2ed546b96dccd2",
+  "git_dirty": true,
+  "data_sha256": {
+    "random_anonymous_4_tools.jsonl": "0349e3eafef30bba272887cf15bbd469c1ca4e9ab7dba036cddb75da0d2a0f95",
+    "random_anonymous_8_tools.jsonl": "63c531e5e66e94e80216b9312e17310b3c57c7e6027e193862c015b944a2d9ac",
+    "random_anonymous_16_tools.jsonl": "56a454e65c773b9d1ef0566c234070684154b3c1bf53505ccd83ab4536e0fd98",
+    "random_anonymous_24_tools.jsonl": "39b1f2b8486218034cd01e79d5c8079d3ee3418ed12f1d001bea679a4138a92f",
+    "hard_named_4_tools.jsonl": "a50e6ee715ee9d19376d32d602a01fcd23b98b26d2dab1f573daccf9bcf086b5",
+    "hard_named_8_tools.jsonl": "0d82893cc8d632a37ef7616e828c2596cb15f1e268cda0666bc7ca988d32b483",
+    "hard_named_16_tools.jsonl": "a98662832d5bbb23a2cc163c3961c11e4a80b4acb0bf303dafebfbb68b2ebd89",
+    "hard_named_24_tools.jsonl": "9d123e9ce46735f5ede787521c0547cdc1d58998c38dac7f3706127e64da9671"
+  },
+  "python": "3.10.22 (main, Oct  9 2026, 15:21:30) [Clang 22.1.3 ]",
+  "torch": "2.6.0+cu124",
+  "transformers": "4.51.3",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "gpu_total_memory_bytes": 85093777408,
+  "platform": "Linux-6.4.0-150600.23.143_15.0.50-cray_shasta_c-x86_64-with-glibc2.38",
+  "slurm_job_id": "62368906",
+  "example_prompt": "Select the single tool that best handles the user request. Reply with only its exact tool name and no other text.\n\nUser request: Can I find the dimensions and properties of a triangle, if I know its three sides are 5 units, 4 units and 3 units long?",
+  "started_at_utc": "2026-12-01T16:30:10.879821+00:00"
+}

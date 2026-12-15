@@ -1,0 +1,7 @@
+{
+  "model": "google/gemma-2-2b-it",
+  "rank": 8,
+  "num_prompts": 32,
+  "condition": "hard_named",
+  "vllm_note": "latency uses shape-correct LoRA; accuracy from HF eval"
+}

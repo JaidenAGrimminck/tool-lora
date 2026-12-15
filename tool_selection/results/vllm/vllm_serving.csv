@@ -1,0 +1,5 @@
+size,incontext_ttft_ms,incontext_tpot_ms,incontext_wall_ms_per_req,d2l_ttft_ms,d2l_tpot_ms,d2l_wall_ms_per_req
+4,428.32,13.52,23.07,754.03,10.82,29.08
+8,540.82,27.01,30.98,66.46,10.41,7.34
+16,962.02,58.12,59.63,66.42,10.51,7.39
+24,1411.5,92.89,90.73,68.39,10.47,7.45
